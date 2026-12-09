@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { getRuntimeEnv } = require('./runtimeEnv');
 
 /**
  * Global cached connection object to safely reuse MongoDB connections
@@ -15,7 +16,7 @@ if (!cached) {
  * Never silently falls back to an in-memory database.
  */
 async function connectDB() {
-  const uri = process.env.MONGODB_URI;
+  const uri = getRuntimeEnv().MONGODB_URI;
 
   if (!uri) {
     throw new Error('MONGODB_URI environment variable is not defined.');

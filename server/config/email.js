@@ -1,15 +1,19 @@
 const nodemailer = require('nodemailer');
+const { getRuntimeEnv } = require('./runtimeEnv');
 
-const hasEmailConfig = () =>
-  Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASSWORD && process.env.SMTP_HOST);
+const hasEmailConfig = () => {
+  const env = getRuntimeEnv();
+  return Boolean(env.EMAIL_USER && env.EMAIL_PASSWORD && env.SMTP_HOST);
+};
 
+const initialEnv = getRuntimeEnv();
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || 'smtp.gmail.com',
-  port: Number(process.env.SMTP_PORT || 587),
-  secure: process.env.SMTP_SECURE === 'true',
+  host: initialEnv.SMTP_HOST,
+  port: initialEnv.SMTP_PORT,
+  secure: initialEnv.SMTP_SECURE,
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASSWORD,
+    user: initialEnv.EMAIL_USER,
+    pass: initialEnv.EMAIL_PASSWORD,
   },
 });
 

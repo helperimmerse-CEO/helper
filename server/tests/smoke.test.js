@@ -64,7 +64,7 @@ async function runTests() {
   assert(rejectedPlaceholder, 'connectDB must reject placeholder db_password without silent fallback');
 
   // 3. Verify Email service does not crash when EMAIL_PASSWORD is empty
-  delete process.env.EMAIL_PASSWORD;
+  process.env.EMAIL_PASSWORD = '';
   const emailRes = await sendEmailSafe({ to: 'test@example.com', subject: 'Smoke Test', html: '<p>Hi</p>' });
   assert.strictEqual(emailRes.sent, false, 'Email service should gracefully skip when unconfigured');
 

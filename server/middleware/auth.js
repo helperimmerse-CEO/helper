@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { getRuntimeEnv } = require('../config/runtimeEnv');
 
 function extractToken(req) {
   const authHeader = req.headers.authorization;
@@ -25,11 +26,12 @@ async function authenticate(req, res, next) {
       return res.status(401).json({ success: false, message: 'Authentication required.' });
     }
 
-    if (!process.env.JWT_SECRET) {
+    const { JWT_SECRET } = getRuntimeEnv();
+    if (!JWT_SECRET) {
       return res.status(500).json({ success: false, message: 'Server JWT configuration missing.' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET);
     const user = await User.findOne({ _id: decoded.userId, isDeleted: false });
 
     if (!user) {
@@ -59,8 +61,9 @@ async function authenticate(req, res, next) {
 async function optionalAuth(req, _res, next) {
   try {
     const token = extractToken(req);
-    if (!token || !process.env.JWT_SECRET) return next();
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const { JWT_SECRET } = getRuntimeEnv();
+    if (!token || !JWT_SECRET) return next();
+    const decoded = jwt.verify(token, JWT_SECRET);
     const user = await User.findOne({ _id: decoded.userId, isDeleted: false, status: 'active' });
     if (user) req.user = user;
   } catch {

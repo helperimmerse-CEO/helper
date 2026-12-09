@@ -6,6 +6,7 @@ const rateLimit = require('express-rate-limit');
 const mongoose = require('mongoose');
 
 const connectDB = require('./config/db');
+const { getRuntimeEnv } = require('./config/runtimeEnv');
 const { corsOptions } = require('./config/cors');
 const { verifySmtpConnection } = require('./config/email');
 const { mongoSanitizeMiddleware, notFoundHandler, errorHandler } = require('./middleware/sanitize');
@@ -56,7 +57,8 @@ app.use(mongoSanitizeMiddleware);
 app.get('/api/health', async (_req, res) => {
   let dbConnected = mongoose.connection.readyState === 1;
   let dbError = null;
-  if (!dbConnected && process.env.MONGODB_URI && !process.env.MONGODB_URI.includes('db_password')) {
+  const { MONGODB_URI } = getRuntimeEnv();
+  if (!dbConnected && MONGODB_URI && !MONGODB_URI.includes('db_password')) {
     try {
       await connectDB();
       dbConnected = mongoose.connection.readyState === 1;

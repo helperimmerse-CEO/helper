@@ -5,6 +5,7 @@ const Student = require('../models/Student');
 const Client = require('../models/Client');
 const Employee = require('../models/Employee');
 const Notification = require('../models/Notification');
+const { getRuntimeEnv } = require('../config/runtimeEnv');
 const { generateCode } = require('../utils/helpers');
 const {
   sendStudentRegistrationEmail,
@@ -15,8 +16,9 @@ const {
 } = require('../services/emailService');
 
 function signToken(user, rememberMe = false) {
-  const expiresIn = rememberMe ? '30d' : process.env.JWT_EXPIRES_IN || '7d';
-  return jwt.sign({ userId: user._id.toString(), role: user.role }, process.env.JWT_SECRET, {
+  const { JWT_SECRET, JWT_EXPIRES_IN } = getRuntimeEnv();
+  const expiresIn = rememberMe ? '30d' : JWT_EXPIRES_IN || '7d';
+  return jwt.sign({ userId: user._id.toString(), role: user.role }, JWT_SECRET, {
     expiresIn,
   });
 }
