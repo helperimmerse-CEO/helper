@@ -71,7 +71,13 @@ async function sendEmailSafe({ to, subject, html, text }) {
   }
 }
 
-const getClientBaseUrl = () => (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
+const getClientBaseUrl = () =>
+  (
+    process.env.CLIENT_URL ||
+    (process.env.NODE_ENV === 'production' || process.env.VERCEL
+      ? 'https://helper-client.vercel.app'
+      : 'http://localhost:5173')
+  ).replace(/\/+$/, '');
 
 async function sendStudentRegistrationEmail({ name, email, studentCode }) {
   return sendEmailSafe({

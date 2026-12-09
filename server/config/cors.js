@@ -3,7 +3,7 @@
 // PASTE YOUR DEPLOYED FRONTEND URL HERE
 // Example format: https://your-frontend.vercel.app
 // =================================================
-const DEPLOYED_FRONTEND_URL = '';
+const DEPLOYED_FRONTEND_URL = 'https://helper-client.vercel.app';
 
 function getAllowedOrigins() {
   const origins = new Set([

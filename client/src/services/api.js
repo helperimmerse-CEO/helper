@@ -5,18 +5,34 @@ import axios from 'axios';
 // PASTE YOUR DEPLOYED BACKEND URL HERE
 // Example format: https://your-backend.vercel.app
 // =================================================
-const DEPLOYED_BACKEND_URL = '';
+const DEPLOYED_BACKEND_URL = 'https://server-seven-zeta-85.vercel.app';
 
 function resolveApiBaseUrl() {
+  const isLocalBrowser =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
   const envUrl = import.meta.env.VITE_API_BASE_URL;
-  if (envUrl && envUrl.trim()) {
+
+  if (isLocalBrowser) {
+    if (envUrl && envUrl.trim()) {
+      const clean = envUrl.trim().replace(/\/+$/, '');
+      return clean.endsWith('/api') ? clean : `${clean}/api`;
+    }
+    return 'http://localhost:5000/api';
+  }
+
+  // On deployed hosts, ignore any accidentally baked-in localhost VITE_API_BASE_URL
+  if (envUrl && envUrl.trim() && !/localhost|127\.0\.0\.1/i.test(envUrl)) {
     const clean = envUrl.trim().replace(/\/+$/, '');
     return clean.endsWith('/api') ? clean : `${clean}/api`;
   }
+
   if (DEPLOYED_BACKEND_URL && DEPLOYED_BACKEND_URL.trim()) {
     const clean = DEPLOYED_BACKEND_URL.trim().replace(/\/+$/, '');
     return clean.endsWith('/api') ? clean : `${clean}/api`;
   }
+
   return 'http://localhost:5000/api';
 }
 

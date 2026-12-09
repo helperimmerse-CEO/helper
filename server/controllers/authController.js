@@ -362,7 +362,12 @@ exports.forgotPassword = async (req, res) => {
     user.resetPasswordExpires = new Date(Date.now() + 30 * 60 * 1000);
     await user.save();
 
-    const baseUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
+    const baseUrl = (
+      process.env.CLIENT_URL ||
+      (process.env.NODE_ENV === 'production' || process.env.VERCEL
+        ? 'https://helper-client.vercel.app'
+        : 'http://localhost:5173')
+    ).replace(/\/+$/, '');
     const resetUrl = `${baseUrl}/reset-password?token=${rawToken}`;
     await sendPasswordResetEmail({ name: user.name, email: user.email, resetUrl });
   }
