@@ -367,7 +367,7 @@ exports.forgotPassword = async (req, res) => {
     const baseUrl = (
       process.env.CLIENT_URL ||
       (process.env.NODE_ENV === 'production' || process.env.VERCEL
-        ? 'https://helper-client.vercel.app'
+        ? 'https://helperimmerse.in'
         : 'http://localhost:5173')
     ).replace(/\/+$/, '');
     const resetUrl = `${baseUrl}/reset-password?token=${rawToken}`;
