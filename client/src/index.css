@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Virtual Assistant Avatar Animations */
+@keyframes vaFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes vaPulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+@keyframes vaLipSync {
+  0% {
+    transform: scaleY(0.25) scaleX(0.95);
+  }
+  20% {
+    transform: scaleY(1.05) scaleX(1.02);
+  }
+  40% {
+    transform: scaleY(0.45) scaleX(1.06);
+  }
+  65% {
+    transform: scaleY(1.2) scaleX(0.92);
+  }
+  85% {
+    transform: scaleY(0.35) scaleX(1.04);
+  }
+  100% {
+    transform: scaleY(0.8) scaleX(0.98);
+  }
+}
+
+@keyframes vaBlink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+.va-float {
+  animation: vaFloat 3.6s ease-in-out infinite;
+}
+
+.va-pulse-ring {
+  animation: vaPulseRing 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+.va-mouth-speaking {
+  transform-origin: center;
+  animation: vaLipSync 0.34s ease-in-out infinite alternate;
+}
+
+.va-eye-blink {
+  transform-origin: center;
+  animation: vaBlink 4.8s ease-in-out infinite;
+}
