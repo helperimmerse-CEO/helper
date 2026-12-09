@@ -14,7 +14,7 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
     categoryId: '',
     shortDescription: '',
     description: '',
-    price: 4999,
+    price: 'To be discuss',
     duration: '8 Weeks',
     level: 'All Levels',
     syllabus: '',
