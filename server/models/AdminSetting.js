@@ -25,7 +25,7 @@ const adminSettingSchema = new mongoose.Schema(
     },
     headquarters: {
       type: String,
-      default: 'Bengaluru & Remote Global Delivery',
+      default: 'India & Remote Global Delivery',
     },
     globalAnnouncement: {
       type: String,

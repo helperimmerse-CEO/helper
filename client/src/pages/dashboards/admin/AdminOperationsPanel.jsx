@@ -11,7 +11,7 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
   const [newJob, setNewJob] = useState({
     title: '',
     department: 'Engineering',
-    location: 'Remote / Bengaluru',
+    location: 'Remote / India',
     employmentType: 'Full-Time',
     experienceLevel: '1-4 Years',
     description: '',
@@ -90,7 +90,7 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
     try {
       await api.post('/admin/jobs', newJob);
       addToast('Job published!', 'success');
-      setNewJob({ title: '', department: 'Engineering', location: 'Remote / Bengaluru', employmentType: 'Full-Time', experienceLevel: '1-4 Years', description: '', skills: '' });
+      setNewJob({ title: '', department: 'Engineering', location: 'Remote / India', employmentType: 'Full-Time', experienceLevel: '1-4 Years', description: '', skills: '' });
       loadData();
     } catch (err) {
       addToast(err.response?.data?.message || 'Failed.', 'error');

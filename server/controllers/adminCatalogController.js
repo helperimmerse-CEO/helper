@@ -249,7 +249,7 @@ exports.createJob = async (req, res) => {
     title: req.body.title,
     slug: `${slugify(req.body.title)}-${Date.now().toString(36).slice(-4)}`,
     department: req.body.department,
-    location: req.body.location || 'Remote / Bengaluru',
+    location: req.body.location || 'Remote / India',
     employmentType: req.body.employmentType || 'Full-Time',
     experienceLevel: req.body.experienceLevel || '1-4 Years',
     salaryRange: req.body.salaryRange || 'Competitive',

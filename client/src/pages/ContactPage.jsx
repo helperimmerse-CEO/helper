@@ -92,7 +92,7 @@ export default function ContactPage() {
               <MapPin className="h-5 w-5 text-brand-700 shrink-0 mt-0.5" />
               <div>
                 <div className="text-xs font-semibold text-slate-500 uppercase">Headquarters</div>
-                <div className="text-sm text-slate-700">Bengaluru &amp; Remote Global Delivery</div>
+                <div className="text-sm text-slate-700">India &amp; Remote Global Delivery</div>
               </div>
             </div>
           </div>

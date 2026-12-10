@@ -492,7 +492,7 @@ async function ensurePublicCatalogSeeded() {
         title: 'ServiceNow ITSM / ITOM Developer',
         slug: 'servicenow-itsm-itom-developer',
         department: 'ServiceNow Practice',
-        location: 'Remote / Bengaluru',
+        location: 'Remote / India',
         employmentType: 'Full-Time',
         experienceLevel: '2-5 Years',
         salaryRange: 'Competitive + Performance Bonus',

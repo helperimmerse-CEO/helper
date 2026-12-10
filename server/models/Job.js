@@ -21,7 +21,7 @@ const jobSchema = new mongoose.Schema(
     },
     location: {
       type: String,
-      default: 'Remote / Hybrid (Bengaluru)',
+      default: 'Remote / Hybrid (India)',
     },
     employmentType: {
       type: String,
