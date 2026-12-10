@@ -227,7 +227,10 @@ export default function EducationPage() {
                   <div>
                     <div className="text-[11px] text-slate-400 font-medium">Program Fee</div>
                     <div className="font-display font-bold text-lg text-slate-900">
-                      {course.currency || 'INR'} {Number(course.price).toLocaleString()}
+                      {course.priceLabel ||
+                        (Number(course.price) > 0
+                          ? `${course.currency || 'INR'} ${Number(course.price).toLocaleString()}`
+                          : 'To Be Discussed')}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">

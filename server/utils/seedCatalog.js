@@ -51,15 +51,26 @@ function createSamplePdfBuffer(title, lines) {
   return Buffer.from(pdf, 'utf8');
 }
 
-async function ensurePublicCatalogSeeded() {
-  const settingsCount = await AdminSetting.countDocuments();
-  if (settingsCount === 0) {
-    await AdminSetting.create({ key: 'site_settings' });
-  }
+async function upsertBySlug(Model, doc) {
+  return Model.findOneAndUpdate(
+    { slug: doc.slug },
+    { $setOnInsert: doc },
+    { upsert: true, new: true, setDefaultsOnInsert: true }
+  );
+}
 
-  const serviceCount = await Service.countDocuments({ isDeleted: false });
+let activeSeedingPromise = null;
+
+async function runSeedCatalog() {
+  await AdminSetting.findOneAndUpdate(
+    { key: 'site_settings' },
+    { $setOnInsert: { key: 'site_settings' } },
+    { upsert: true, new: true, setDefaultsOnInsert: true }
+  );
+
+  const serviceCount = await Service.countDocuments();
   if (serviceCount === 0) {
-    await Service.insertMany([
+    const serviceSeeds = [
       {
         title: 'Custom Software Development',
         slug: 'custom-software-development',
@@ -132,18 +143,36 @@ async function ensurePublicCatalogSeeded() {
         iconName: 'Headphones',
         orderIndex: 6,
       },
-    ]);
+    ];
+    for (const s of serviceSeeds) {
+      await upsertBySlug(Service, s);
+    }
   }
 
   let courses = await Course.find({ isDeleted: false });
   if (courses.length === 0) {
-    const categories = await CourseCategory.insertMany([
+    const categorySeeds = [
       { name: 'ServiceNow ITSM & Admin', slug: 'servicenow-itsm', description: 'Enterprise IT Service Management, Flow Designer, and Scripting.' },
       { name: 'ServiceNow ITOM & CMDB', slug: 'servicenow-itom', description: 'Discovery, MID Servers, Event Management, and CMDB IRE.' },
       { name: 'Full-Stack MERN Engineering', slug: 'mern-fullstack', description: 'Production MongoDB, Express, React, and Node.js systems.' },
-    ]);
+    ];
 
-    courses = await Course.insertMany([
+    const categories = [];
+    for (const cat of categorySeeds) {
+      const existing = await CourseCategory.findOne({ $or: [{ slug: cat.slug }, { name: cat.name }] });
+      if (existing) {
+        if (existing.isDeleted) {
+          existing.isDeleted = false;
+          existing.isActive = true;
+          await existing.save();
+        }
+        categories.push(existing);
+      } else {
+        categories.push(await upsertBySlug(CourseCategory, cat));
+      }
+    }
+
+    const courseSeeds = [
       {
         title: 'ServiceNow ITSM & Developer Mastery',
         slug: 'servicenow-itsm-developer-mastery',
@@ -153,7 +182,8 @@ async function ensurePublicCatalogSeeded() {
           'A comprehensive career-ready ServiceNow ITSM & Developer program covering platform administration, client/server scripting, REST integrations, SLA definitions, and two end-to-end capstone implementations.',
         level: 'All Levels',
         duration: '10 Weeks',
-        price: 'to be discuss',
+        price: 0,
+        priceLabel: 'To Be Discussed',
         instructorName: 'Laxmi & Senior ServiceNow Architects',
         toolsCovered: ['ServiceNow Studio', 'Flow Designer', 'GlideRecord & GlideAjax', 'REST Explorer', 'Update Sets', 'Service Portal'],
         projectsIncluded: ['Enterprise IT Self-Service Portal', 'Automated Incident & Change SLA Engine'],
@@ -202,7 +232,8 @@ async function ensurePublicCatalogSeeded() {
           'Hands-on ServiceNow ITOM specialization engineered for IT Operations and CMDB professionals. Learn Discovery schedules, credentials, patterns, IRE reconciliation, and Discovery Health troubleshooting.',
         level: 'Intermediate',
         duration: '8 Weeks',
-        price: 'to be discuss',
+        price: 0,
+        priceLabel: 'To Be Discussed',
         instructorName: 'Enterprise ITOM Practice Lead',
         toolsCovered: ['MID Server', 'Horizontal Discovery', 'CMDB CI Class Manager', 'IRE Rules', 'SNMP OID Classifier', 'Cloud Tag Discovery'],
         projectsIncluded: ['Multi-Subnet Discovery & CMDB Health Dashboard', 'Custom IRE Identification & Reconciliation Pipeline'],
@@ -251,7 +282,8 @@ async function ensurePublicCatalogSeeded() {
           'Learn how senior engineers design, secure, and deploy full-stack MERN platforms to Vercel and MongoDB Atlas—covering Mongoose modeling, JWT RBAC, Multer file security, Nodemailer, and clean UI architecture.',
         level: 'Beginner',
         duration: '12 Weeks',
-        price: 'to be discuss',
+        price: 0,
+        priceLabel: 'To Be Discussed',
         instructorName: 'HelperImmerse Principal Engineering Team',
         toolsCovered: ['React 18 + Vite', 'Tailwind CSS', 'Node.js & Express', 'MongoDB Atlas & Mongoose', 'JWT & bcrypt', 'Vercel Serverless'],
         projectsIncluded: ['Multi-Role SaaS Operations Portal', 'Authenticated Document Vault & Payment Workflow'],
@@ -291,138 +323,147 @@ async function ensurePublicCatalogSeeded() {
         ],
         highlights: ['100% Hands-On Codebase', 'Recorded HD Walkthroughs', 'Downloadable PDF Architecture Guides', 'Job-Ready Capstone'],
       },
-    ]);
-
-    // Generate real downloadable PDF study notes for each course
-    const pdfSpecs = [
-      {
-        course: courses[0],
-        fileName: 'ServiceNow-ITSM-Architecture-Playbook.pdf',
-        title: 'ITSM Architecture & GlideRecord Playbook',
-        moduleName: 'Module 1 & 4',
-        description: 'Protected PDF study guide covering table inheritance, Business Rules order, and GlideAjax patterns.',
-        lines: [
-          '1. Execution Order: Display -> Before -> Database -> After -> Async.',
-          '2. Use GlideAggregate instead of getRowCount() for performance.',
-          '3. Never run synchronous GlideRecord inside Client Scripts; use GlideAjax.',
-          '4. Package all changes in modular Update Sets and peer-review XML.',
-          '5. Configure SLA definitions with pause/stop conditions cleanly.',
-        ],
-      },
-      {
-        course: courses[1],
-        fileName: 'ServiceNow-ITOM-CMDB-IRE-Checklist.pdf',
-        title: 'CMDB IRE & Discovery Troubleshooting Guide (PDF)',
-        moduleName: 'Module 3 & 5',
-        description: 'Practical PDF checklist for resolving duplicate CIs, SNMP OID classification gaps, and MID Server timeouts.',
-        lines: [
-          '1. Verify Identification Rules match unique hardware/OS serial attributes.',
-          '2. Configure Reconciliation Precedence by trusted discovery source.',
-          '3. Audit cmdb_ire_incomplete_payloads and ECC Queue logs regularly.',
-          '4. Validate SNMP community strings & OID classifiers in Discovery.',
-          '5. Keep MID Server JVM memory and thread pools tuned for scale.',
-        ],
-      },
-      {
-        course: courses[2],
-        fileName: 'MERN-Production-Security-Blueprint.pdf',
-        title: 'MERN Security & Serverless MongoDB Blueprint (PDF)',
-        moduleName: 'Module 3 & 4',
-        description: 'Reference PDF architecture for connection caching on Vercel, JWT RBAC middleware, and NoSQL sanitization.',
-        lines: [
-          '1. Hash passwords with bcryptjs (12+ salt rounds); exclude hashes from JSON.',
-          '2. Enforce RBAC in Express middleware; never trust frontend role claims.',
-          '3. Cache Mongoose connections across Vercel serverless invocations.',
-          '4. Serve private PDFs exclusively through authenticated RBAC endpoints.',
-          '5. Whitelist exact frontend origins in CORS with credentials enabled.',
-        ],
-      },
     ];
 
-    for (const spec of pdfSpecs) {
-      const pdfBuf = createSamplePdfBuffer(spec.title, spec.lines);
-      const asset = await FileAsset.create({
-        originalName: spec.fileName,
-        mimeType: 'application/pdf',
-        size: pdfBuf.length,
-        category: 'course_pdf',
-        visibility: 'enrolled_course',
-        course: spec.course._id,
-        storageType: 'mongodb',
-        bufferData: pdfBuf,
-      });
-
-      await CourseNote.create({
-        course: spec.course._id,
-        title: spec.title,
-        moduleName: spec.moduleName,
-        description: spec.description,
-        contentMarkdown: spec.lines.join('\n'),
-        fileAsset: asset._id,
-        orderIndex: 1,
-      });
+    courses = [];
+    for (const c of courseSeeds) {
+      courses.push(await upsertBySlug(Course, c));
     }
 
-    await RecordedLecture.insertMany([
-      {
-        course: courses[0]._id,
-        title: 'Lecture 01: ServiceNow Platform Architecture & ITSM Lifecycle',
-        moduleName: 'Module 1',
-        durationMinutes: 52,
-        description: 'Walkthrough of Incident, Problem, and Change workflows with live instance demonstrations.',
-        isPreview: true,
-        orderIndex: 1,
-      },
-      {
-        course: courses[0]._id,
-        title: 'Lecture 02: Business Rules, Script Includes & GlideAjax Deep Dive',
-        moduleName: 'Module 4',
-        durationMinutes: 64,
-        description: 'Hands-on server and client scripting patterns for enterprise ServiceNow instances.',
-        isPreview: false,
-        orderIndex: 2,
-      },
-      {
-        course: courses[1]._id,
-        title: 'Lecture 01: MID Server Setup & Horizontal Discovery Flow',
-        moduleName: 'Module 2',
-        durationMinutes: 48,
-        description: 'Step-by-step discovery lifecycle from Shazzam port scan to IRE CI creation.',
-        isPreview: true,
-        orderIndex: 1,
-      },
-      {
-        course: courses[1]._id,
-        title: 'Lecture 02: CMDB IRE Reconciliation & SNMP OID Troubleshooting',
-        moduleName: 'Module 5',
-        durationMinutes: 56,
-        description: 'Resolving multi-source payload conflicts and network device classification.',
-        isPreview: false,
-        orderIndex: 2,
-      },
-      {
-        course: courses[2]._id,
-        title: 'Lecture 01: Designing Multi-Role MERN Platforms from Scratch',
-        moduleName: 'Module 1',
-        durationMinutes: 58,
-        description: 'Folder structure, Vite setup, Express middleware pipeline, and MongoDB Atlas connection.',
-        isPreview: true,
-        orderIndex: 1,
-      },
-      {
-        course: courses[2]._id,
-        title: 'Lecture 02: JWT RBAC, Protected File Downloads & Vercel Deployment',
-        moduleName: 'Module 4',
-        durationMinutes: 62,
-        description: 'Securing private PDFs, Multer uploads, and serverless Express routes.',
-        isPreview: false,
-        orderIndex: 2,
-      },
-    ]);
+    const existingNotesCount = await CourseNote.countDocuments();
+    if (existingNotesCount === 0) {
+      const pdfSpecs = [
+        {
+          course: courses[0],
+          fileName: 'ServiceNow-ITSM-Architecture-Playbook.pdf',
+          title: 'ITSM Architecture & GlideRecord Playbook',
+          moduleName: 'Module 1 & 4',
+          description: 'Protected PDF study guide covering table inheritance, Business Rules order, and GlideAjax patterns.',
+          lines: [
+            '1. Execution Order: Display -> Before -> Database -> After -> Async.',
+            '2. Use GlideAggregate instead of getRowCount() for performance.',
+            '3. Never run synchronous GlideRecord inside Client Scripts; use GlideAjax.',
+            '4. Package all changes in modular Update Sets and peer-review XML.',
+            '5. Configure SLA definitions with pause/stop conditions cleanly.',
+          ],
+        },
+        {
+          course: courses[1],
+          fileName: 'ServiceNow-ITOM-CMDB-IRE-Checklist.pdf',
+          title: 'CMDB IRE & Discovery Troubleshooting Guide (PDF)',
+          moduleName: 'Module 3 & 5',
+          description: 'Practical PDF checklist for resolving duplicate CIs, SNMP OID classification gaps, and MID Server timeouts.',
+          lines: [
+            '1. Verify Identification Rules match unique hardware/OS serial attributes.',
+            '2. Configure Reconciliation Precedence by trusted discovery source.',
+            '3. Audit cmdb_ire_incomplete_payloads and ECC Queue logs regularly.',
+            '4. Validate SNMP community strings & OID classifiers in Discovery.',
+            '5. Keep MID Server JVM memory and thread pools tuned for scale.',
+          ],
+        },
+        {
+          course: courses[2],
+          fileName: 'MERN-Production-Security-Blueprint.pdf',
+          title: 'MERN Security & Serverless MongoDB Blueprint (PDF)',
+          moduleName: 'Module 3 & 4',
+          description: 'Reference PDF architecture for connection caching on Vercel, JWT RBAC middleware, and NoSQL sanitization.',
+          lines: [
+            '1. Hash passwords with bcryptjs (12+ salt rounds); exclude hashes from JSON.',
+            '2. Enforce RBAC in Express middleware; never trust frontend role claims.',
+            '3. Cache Mongoose connections across Vercel serverless invocations.',
+            '4. Serve private PDFs exclusively through authenticated RBAC endpoints.',
+            '5. Whitelist exact frontend origins in CORS with credentials enabled.',
+          ],
+        },
+      ];
+
+      for (const spec of pdfSpecs) {
+        const pdfBuf = createSamplePdfBuffer(spec.title, spec.lines);
+        const asset = await FileAsset.create({
+          originalName: spec.fileName,
+          mimeType: 'application/pdf',
+          size: pdfBuf.length,
+          category: 'course_pdf',
+          visibility: 'enrolled_course',
+          course: spec.course._id,
+          storageType: 'mongodb',
+          bufferData: pdfBuf,
+        });
+
+        await CourseNote.create({
+          course: spec.course._id,
+          title: spec.title,
+          moduleName: spec.moduleName,
+          description: spec.description,
+          contentMarkdown: spec.lines.join('\n'),
+          fileAsset: asset._id,
+          orderIndex: 1,
+        });
+      }
+    }
+
+    const existingLecturesCount = await RecordedLecture.countDocuments();
+    if (existingLecturesCount === 0) {
+      await RecordedLecture.insertMany([
+        {
+          course: courses[0]._id,
+          title: 'Lecture 01: ServiceNow Platform Architecture & ITSM Lifecycle',
+          moduleName: 'Module 1',
+          durationMinutes: 52,
+          description: 'Walkthrough of Incident, Problem, and Change workflows with live instance demonstrations.',
+          isPreview: true,
+          orderIndex: 1,
+        },
+        {
+          course: courses[0]._id,
+          title: 'Lecture 02: Business Rules, Script Includes & GlideAjax Deep Dive',
+          moduleName: 'Module 4',
+          durationMinutes: 64,
+          description: 'Hands-on server and client scripting patterns for enterprise ServiceNow instances.',
+          isPreview: false,
+          orderIndex: 2,
+        },
+        {
+          course: courses[1]._id,
+          title: 'Lecture 01: MID Server Setup & Horizontal Discovery Flow',
+          moduleName: 'Module 2',
+          durationMinutes: 48,
+          description: 'Step-by-step discovery lifecycle from Shazzam port scan to IRE CI creation.',
+          isPreview: true,
+          orderIndex: 1,
+        },
+        {
+          course: courses[1]._id,
+          title: 'Lecture 02: CMDB IRE Reconciliation & SNMP OID Troubleshooting',
+          moduleName: 'Module 5',
+          durationMinutes: 56,
+          description: 'Resolving multi-source payload conflicts and network device classification.',
+          isPreview: false,
+          orderIndex: 2,
+        },
+        {
+          course: courses[2]._id,
+          title: 'Lecture 01: Designing Multi-Role MERN Platforms from Scratch',
+          moduleName: 'Module 1',
+          durationMinutes: 58,
+          description: 'Folder structure, Vite setup, Express middleware pipeline, and MongoDB Atlas connection.',
+          isPreview: true,
+          orderIndex: 1,
+        },
+        {
+          course: courses[2]._id,
+          title: 'Lecture 02: JWT RBAC, Protected File Downloads & Vercel Deployment',
+          moduleName: 'Module 4',
+          durationMinutes: 62,
+          description: 'Securing private PDFs, Multer uploads, and serverless Express routes.',
+          isPreview: false,
+          orderIndex: 2,
+        },
+      ]);
+    }
   }
 
-  // Seed Upcoming Live Zoom Classes & Free Demo Classes if none exist
-  const liveCount = await LiveClass.countDocuments({ isDeleted: false });
+  const liveCount = await LiveClass.countDocuments();
   if (liveCount === 0 && courses.length > 0) {
     const dayMs = 24 * 60 * 60 * 1000;
     await LiveClass.insertMany([
@@ -485,9 +526,9 @@ async function ensurePublicCatalogSeeded() {
     ]);
   }
 
-  const jobCount = await Job.countDocuments({ isDeleted: false });
+  const jobCount = await Job.countDocuments();
   if (jobCount === 0) {
-    await Job.insertMany([
+    const jobSeeds = [
       {
         title: 'ServiceNow ITSM / ITOM Developer',
         slug: 'servicenow-itsm-itom-developer',
@@ -554,12 +595,14 @@ async function ensurePublicCatalogSeeded() {
         ],
         skills: ['Teaching', 'ServiceNow', 'MERN', 'Mentorship'],
       },
-    ]);
+    ];
+    for (const j of jobSeeds) {
+      await upsertBySlug(Job, j);
+    }
   }
 
-  const portfolioCount = await PortfolioProject.countDocuments({ isDeleted: false });
-  if (portfolioCount < 4) {
-    const existingSlugs = new Set((await PortfolioProject.find({}, 'slug')).map((p) => p.slug));
+  const portfolioCount = await PortfolioProject.countDocuments();
+  if (portfolioCount === 0) {
     const portfolioSeeds = [
       {
         title: 'Enterprise CMDB & Discovery Health Suite',
@@ -633,12 +676,20 @@ async function ensurePublicCatalogSeeded() {
         architectureNotes: 'MERN Stack + Multer Security + Nodemailer SMTP + Recharts.',
         technologies: ['React', 'Tailwind CSS', 'Node.js', 'MongoDB Atlas', 'Nodemailer'],
       },
-    ].filter((p) => !existingSlugs.has(p.slug));
-
-    if (portfolioSeeds.length > 0) {
-      await PortfolioProject.insertMany(portfolioSeeds);
+    ];
+    for (const p of portfolioSeeds) {
+      await upsertBySlug(PortfolioProject, p);
     }
   }
+}
+
+async function ensurePublicCatalogSeeded() {
+  if (!activeSeedingPromise) {
+    activeSeedingPromise = runSeedCatalog().finally(() => {
+      activeSeedingPromise = null;
+    });
+  }
+  return activeSeedingPromise;
 }
 
 module.exports = { ensurePublicCatalogSeeded };

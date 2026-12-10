@@ -94,17 +94,22 @@ let catalogSeededOnce = false;
 app.use('/api', async (_req, res, next) => {
   try {
     await connectDB();
-    if (!catalogSeededOnce) {
-      await ensurePublicCatalogSeeded();
-      catalogSeededOnce = true;
-    }
-    next();
   } catch (err) {
-    res.status(503).json({
+    return res.status(503).json({
       success: false,
       message: `Database unavailable: ${err.message}`,
     });
   }
+
+  if (!catalogSeededOnce) {
+    try {
+      await ensurePublicCatalogSeeded();
+      catalogSeededOnce = true;
+    } catch (seedErr) {
+      console.warn('[Catalog Seed Notice]', seedErr.message);
+    }
+  }
+  next();
 });
 
 // 6. Feature Routes

@@ -344,7 +344,10 @@ export default function HomePage() {
 
                 <div className="pt-4 mt-4 border-t border-slate-200 flex items-center justify-between">
                   <div className="font-display font-bold text-lg text-slate-900">
-                    {course.currency || 'INR'} {Number(course.price).toLocaleString()}
+                    {course.priceLabel ||
+                      (Number(course.price) > 0
+                        ? `${course.currency || 'INR'} ${Number(course.price).toLocaleString()}`
+                        : 'To Be Discussed')}
                   </div>
                   <Link
                     to="/education"
