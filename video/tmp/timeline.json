@@ -1,0 +1,427 @@
+{
+  "total_duration": 302.272,
+  "intro_end": 2.0,
+  "beats": [
+    {
+      "id": "b01",
+      "act": "ACT 01 • START TOGETHER",
+      "voice": "hi-IN-MadhurNeural",
+      "bg": "01_dual_open.jpg",
+      "pan": "zoom_in_center",
+      "badge": "COLD OPEN",
+      "accent": "blue",
+      "headline_hi": "रात के ग्यारह बजे... दो अलग कमरे, लेकिन सवाल बिल्कुल एक",
+      "sub_en": "One ambitious learner. One growth-focused business owner.",
+      "highlights": [
+        "Aarav: Searching for Real Tech Mastery",
+        "Vikram: Searching for Trusted Software Delivery",
+        "One Shared Need: Honest Execution"
+      ],
+      "pause_after": 0.47,
+      "start": 2.0,
+      "speech_end": 15.055,
+      "end": 15.525,
+      "duration": 13.525
+    },
+    {
+      "id": "b02",
+      "act": "ACT 01 • AARAV'S CHALLENGE",
+      "voice": "hi-IN-SwaraNeural",
+      "bg": "01_dual_open.jpg",
+      "pan": "pan_left",
+      "badge": "STUDENT STORY • AARAV",
+      "accent": "cyan",
+      "headline_hi": "आरव की उलझन: रिकॉर्डेड वीडियोज़ की भीड़, पर लाइव मदद ज़ीरो",
+      "sub_en": "Recorded playlists don't answer doubts or respect your daily routine.",
+      "highlights": [
+        "No Live Mentor Interaction",
+        "Rigid Unfriendly Timings",
+        "Complex Concepts Without Clarity"
+      ],
+      "pause_after": 0.42,
+      "start": 15.525,
+      "speech_end": 29.456,
+      "end": 29.876,
+      "duration": 14.351
+    },
+    {
+      "id": "b03",
+      "act": "ACT 01 • VIKRAM'S CHALLENGE",
+      "voice": "hi-IN-MadhurNeural",
+      "bg": "01_dual_open.jpg",
+      "pan": "pan_right",
+      "badge": "CLIENT STORY • VIKRAM",
+      "accent": "violet",
+      "headline_hi": "विक्रम की चुनौती: रिजिड टेक पैकेज और डिलीवरी का डर",
+      "sub_en": "Custom business software shouldn't start with opaque fixed templates.",
+      "highlights": [
+        "Vendors Ignore Exact Scope",
+        "Heavy Upfront Uncertainty",
+        "No Real Milestone Visibility"
+      ],
+      "pause_after": 0.47,
+      "start": 29.876,
+      "speech_end": 44.964,
+      "end": 45.434,
+      "duration": 15.559
+    },
+    {
+      "id": "b04",
+      "act": "ACT 01 • INTRODUCING HELPERIMMERSE",
+      "voice": "hi-IN-SwaraNeural",
+      "bg": "05_milestone_pipeline.jpg",
+      "pan": "zoom_in_center",
+      "badge": "HELPERIMMERSE.IN",
+      "accent": "blue",
+      "headline_hi": "दोनों कहानियों का एक भरोसेमंद मोड़ — HelperImmerse",
+      "sub_en": "Handled by Laxmi Sharma • Education & Enterprise Software Unified.",
+      "highlights": [
+        "Career-Focused Tech Learning",
+        "Custom Client Engineering",
+        "Transparent Architecture at helperimmerse.in"
+      ],
+      "pause_after": 0.59,
+      "start": 45.434,
+      "speech_end": 60.394,
+      "end": 60.984,
+      "duration": 15.55
+    },
+    {
+      "id": "b05",
+      "act": "ACT 02 • TRANSPARENCY FIRST",
+      "voice": "hi-IN-MadhurNeural",
+      "bg": "04_client_boardroom.jpg",
+      "pan": "slow_left",
+      "badge": "NO BLIND COMMITMENTS",
+      "accent": "cyan",
+      "headline_hi": "न कोई छुपी शर्त, न किसी पर थोपा गया पैकेज — देखें helperimmerse.in",
+      "sub_en": "For complete course details, pricing & custom proposals — visit helperimmerse.in.",
+      "highlights": [
+        "Students: Try Free Before Choosing",
+        "Clients: Custom Proposal After Listening",
+        "Full Details at helperimmerse.in"
+      ],
+      "pause_after": 0.55,
+      "start": 60.984,
+      "speech_end": 76.502,
+      "end": 77.052,
+      "duration": 16.068
+    },
+    {
+      "id": "b06",
+      "act": "ACT 03 • FREE STUDENT ENTRY",
+      "voice": "hi-IN-SwaraNeural",
+      "bg": "02_student_hero.jpg",
+      "pan": "zoom_in_left",
+      "badge": "STUDENT JOURNEY • TRY FREE",
+      "accent": "emerald",
+      "headline_hi": "स्टूडेंट्स के लिए फ्री शुरुआत — प्रॉब्लम डिस्कशन, मॉक टेस्ट और डेमो क्लास",
+      "sub_en": "Personal Problem Discussion • Mock Test • Demo Classes — Zero Risk.",
+      "highlights": [
+        "Free Personal Problem Discussion",
+        "Free Readiness Mock Test",
+        "Free Live Demo Classroom Experience"
+      ],
+      "pause_after": 0.42,
+      "start": 77.052,
+      "speech_end": 92.527,
+      "end": 92.947,
+      "duration": 15.895
+    },
+    {
+      "id": "b07",
+      "act": "ACT 03 • DAILY 1-HOUR LIVE FORMAT",
+      "voice": "hi-IN-SwaraNeural",
+      "bg": "02_student_hero.jpg",
+      "pan": "pan_right",
+      "badge": "LIVE • BILINGUAL • FLEXIBLE",
+      "accent": "blue",
+      "headline_hi": "रोज़ 1 घंटे की लाइव क्लास — हिन्दी या इंग्लिश, और आपका पसंदीदा स्लॉट",
+      "sub_en": "1-Hour Daily Live Sessions • Choice of Hindi or English • Notes Provided.",
+      "highlights": [
+        "Live 1-Hour Daily Interactive Teaching",
+        "Choose Hindi or English Language",
+        "Comfort Slot Selection + Study Notes"
+      ],
+      "pause_after": 0.42,
+      "start": 92.947,
+      "speech_end": 108.25,
+      "end": 108.67,
+      "duration": 15.723
+    },
+    {
+      "id": "b08",
+      "act": "ACT 03 • SERVICENOW MODULES",
+      "voice": "hi-IN-MadhurNeural",
+      "bg": "03_multi_lab.jpg",
+      "pan": "zoom_in_center",
+      "badge": "ENTERPRISE SERVICENOW TRACKS",
+      "accent": "violet",
+      "headline_hi": "ServiceNow के प्रमुख मॉड्यूल्स — ITSM, ITOM, CMDB, SPM और अधिक",
+      "sub_en": "Start with one module or build a complete multi-module ServiceNow path.",
+      "highlights": [
+        "ITSM & Automated Service Workflows",
+        "ITOM Discovery & MID Servers",
+        "CMDB Reconciliation & SPM"
+      ],
+      "pause_after": 0.42,
+      "start": 108.67,
+      "speech_end": 124.981,
+      "end": 125.401,
+      "duration": 16.731
+    },
+    {
+      "id": "b09",
+      "act": "ACT 03 • MULTI-DOMAIN TECH TRACKS",
+      "voice": "hi-IN-SwaraNeural",
+      "bg": "03_multi_lab.jpg",
+      "pan": "pan_left",
+      "badge": "8 CAREER PROGRAMS",
+      "accent": "cyan",
+      "headline_hi": "MERN Full-Stack, App Dev, Python, AI, Data Analyst, Marketing & Design",
+      "sub_en": "Structured hands-on learning paths — view details on helperimmerse.in.",
+      "highlights": [
+        "MERN • Mobile App Dev • Python",
+        "Applied AI • Data Analytics",
+        "Digital Marketing • Graphic Design"
+      ],
+      "pause_after": 0.42,
+      "start": 125.401,
+      "speech_end": 136.997,
+      "end": 137.417,
+      "duration": 12.017
+    },
+    {
+      "id": "b10",
+      "act": "ACT 03 • CAREER & RESUME SUPPORT",
+      "voice": "hi-IN-SwaraNeural",
+      "bg": "02_student_hero.jpg",
+      "pan": "slow_left",
+      "badge": "DEDICATED CAREER READINESS",
+      "accent": "emerald",
+      "headline_hi": "जॉब प्रिपरेशन, रिज़्यूमे बिल्डिंग और करियर सपोर्ट का अलग विकल्प",
+      "sub_en": "Honest interview mentoring without fake guarantees — check helperimmerse.in.",
+      "highlights": [
+        "Dedicated Job Preparation Coaching",
+        "Professional Resume Building & Checks",
+        "Complete Info on helperimmerse.in"
+      ],
+      "pause_after": 0.59,
+      "start": 137.417,
+      "speech_end": 152.292,
+      "end": 152.882,
+      "duration": 15.464
+    },
+    {
+      "id": "b11",
+      "act": "ACT 04 • VIKRAM'S BUSINESS TURN",
+      "voice": "hi-IN-MadhurNeural",
+      "bg": "04_client_boardroom.jpg",
+      "pan": "zoom_in_center",
+      "badge": "CLIENT SOLUTIONS • VIKRAM",
+      "accent": "blue",
+      "headline_hi": "अब बात विक्रम की — जहाँ टेक्नोलॉजी आपके बिज़नेस को आगे बढ़ाती है",
+      "sub_en": "Six dedicated software & ServiceNow pillars engineered around your goals.",
+      "highlights": [
+        "Custom Software & Web Applications",
+        "Hardened REST APIs & Integrations",
+        "ServiceNow • IT Advisory • Tech Support"
+      ],
+      "pause_after": 0.47,
+      "start": 152.882,
+      "speech_end": 168.142,
+      "end": 168.612,
+      "duration": 15.73
+    },
+    {
+      "id": "b12",
+      "act": "ACT 04 • NO FIXED CLIENT RATE CARDS",
+      "voice": "hi-IN-SwaraNeural",
+      "bg": "04_client_boardroom.jpg",
+      "pan": "pan_right",
+      "badge": "100% REQUIREMENT-DRIVEN",
+      "accent": "violet",
+      "headline_hi": "हर बिज़नेस की ज़रूरत अलग — इसलिए कोई फिक्स्ड क्लाइंट रेट कार्ड नहीं",
+      "sub_en": "Every project is scoped privately to fit your exact technical complexity.",
+      "highlights": [
+        "Zero Cookie-Cutter Packages",
+        "Scoped to Exact Architecture Needs",
+        "Clear Pre-Start Mutual Agreement"
+      ],
+      "pause_after": 0.42,
+      "start": 168.612,
+      "speech_end": 179.694,
+      "end": 180.114,
+      "duration": 11.502
+    },
+    {
+      "id": "b13",
+      "act": "ACT 04 • CUSTOM PROPOSAL PROCESS",
+      "voice": "hi-IN-MadhurNeural",
+      "bg": "05_milestone_pipeline.jpg",
+      "pan": "slow_left",
+      "badge": "TRANSPARENT PROPOSAL FLOW",
+      "accent": "cyan",
+      "headline_hi": "रिक्वायरमेंट से कस्टमाइज़्ड प्रपोज़ल तक — खुला संवाद, कोई जल्दबाज़ी नहीं",
+      "sub_en": "Requirement Discussion -> Internal Assessment -> Custom Proposal -> Negotiation.",
+      "highlights": [
+        "Deep Requirement Discovery Call",
+        "Internal Scope & Cost Evaluation",
+        "Tailored Proposal Shared for Review"
+      ],
+      "pause_after": 0.47,
+      "start": 180.114,
+      "speech_end": 196.125,
+      "end": 196.595,
+      "duration": 16.481
+    },
+    {
+      "id": "b14",
+      "act": "ACT 04 • MILESTONE PAYMENT TRUST",
+      "voice": "hi-IN-SwaraNeural",
+      "bg": "05_milestone_pipeline.jpg",
+      "pan": "zoom_in_right",
+      "badge": "VERIFIED MILESTONE DELIVERY",
+      "accent": "emerald",
+      "headline_hi": "पूरी सहमति के बाद शुरुआत — स्टेप-बाय-स्टेप माइलस्टोन प्रोग्रेस के साथ",
+      "sub_en": "Advance kickoff followed by staged payments linked strictly to completed work.",
+      "highlights": [
+        "Kickoff Only After Mutual Confirmation",
+        "Progress-Verified Milestone Cycles",
+        "Request Custom Proposal at helperimmerse.in"
+      ],
+      "pause_after": 0.55,
+      "start": 196.595,
+      "speech_end": 212.734,
+      "end": 213.284,
+      "duration": 16.689
+    },
+    {
+      "id": "b15",
+      "act": "ACT 05 • FULL-STACK SECURITY & PORTALS",
+      "voice": "hi-IN-MadhurNeural",
+      "bg": "03_multi_lab.jpg",
+      "pan": "pan_right",
+      "badge": "MERN ARCHITECTURE PROOF",
+      "accent": "blue",
+      "headline_hi": "खुद का प्लेटफॉर्म ही सबूत है — आधुनिक MERN और रोल-बेस्ड सिक्योरिटी",
+      "sub_en": "React + Vite • Express REST APIs • MongoDB Atlas • Role-Isolated Dashboards.",
+      "highlights": [
+        "Client Portal: Live Progress & Logs",
+        "Student Portal: Verified PDF & Zoom Locks",
+        "JWT Authentication & Encrypted Access"
+      ],
+      "pause_after": 0.42,
+      "start": 213.284,
+      "speech_end": 229.252,
+      "end": 229.672,
+      "duration": 16.388
+    },
+    {
+      "id": "b16",
+      "act": "ACT 05 • ARCHITECTURAL SHOWCASES",
+      "voice": "hi-IN-SwaraNeural",
+      "bg": "05_milestone_pipeline.jpg",
+      "pan": "zoom_in_center",
+      "badge": "CONCEPT ARCHITECTURE GALLERY",
+      "accent": "violet",
+      "headline_hi": "CMDB डिस्कवरी से मल्टी-टेनेंट पोर्टल तक — वेबसाइट पर देखें डेमो कॉन्सेप्ट्स",
+      "sub_en": "Explore illustrative architecture demos at helperimmerse.in/portfolio.",
+      "highlights": [
+        "Enterprise CMDB & Discovery Suite",
+        "Multi-Tenant Operations Portal",
+        "Automated ITSM & Partner API Hub"
+      ],
+      "pause_after": 0.55,
+      "start": 229.672,
+      "speech_end": 242.555,
+      "end": 243.105,
+      "duration": 13.433
+    },
+    {
+      "id": "b17",
+      "act": "ACT 06 • CONVERGENCE: AARAV",
+      "voice": "hi-IN-SwaraNeural",
+      "bg": "06_dual_finale.jpg",
+      "pan": "pan_left",
+      "badge": "AARAV'S TRANSFORMATION",
+      "accent": "emerald",
+      "headline_hi": "महीनों बाद — आरव अब कन्फ्यूज़ नहीं, रियल-वर्ल्ड इंजीनियरिंग के लिए तैयार हैं",
+      "sub_en": "Consistent 1-hour live sessions turned hesitation into technical clarity.",
+      "highlights": [
+        "Mastered Live Core & Workflows",
+        "Learned Comfortably in Chosen Language",
+        "Interview & Portfolio Confident"
+      ],
+      "pause_after": 0.38,
+      "start": 243.105,
+      "speech_end": 256.223,
+      "end": 256.603,
+      "duration": 13.499
+    },
+    {
+      "id": "b18",
+      "act": "ACT 06 • CONVERGENCE: VIKRAM",
+      "voice": "hi-IN-MadhurNeural",
+      "bg": "06_dual_finale.jpg",
+      "pan": "pan_right",
+      "badge": "VIKRAM'S TRANSFORMATION",
+      "accent": "blue",
+      "headline_hi": "और विक्रम का बिज़नेस सिस्टम चल रहा है पारदर्शी माइलस्टोन रफ़्तार के साथ",
+      "sub_en": "Right technology, transparent stages, and dependable long-term support.",
+      "highlights": [
+        "Custom Software Aligned to Goals",
+        "Zero Vendor Chaos or Hidden Risk",
+        "Dedicated Portal Visibility"
+      ],
+      "pause_after": 0.42,
+      "start": 256.603,
+      "speech_end": 267.364,
+      "end": 267.784,
+      "duration": 11.18
+    },
+    {
+      "id": "b19",
+      "act": "ACT 06 • HONEST EXECUTION",
+      "voice": "hi-IN-SwaraNeural",
+      "bg": "04_client_boardroom.jpg",
+      "pan": "zoom_in_center",
+      "badge": "START WITH TRUST",
+      "accent": "cyan",
+      "headline_hi": "क्लाइंट प्रोजेक्ट हो या स्टूडेंट करियर — हर कदम पर ज़िम्मेदारी और पारदर्शिता",
+      "sub_en": "All pricing, course plans & custom proposals live at helperimmerse.in.",
+      "highlights": [
+        "Business Clients: Request Tailored Scoping",
+        "Students: Book Your Free Demo Session",
+        "Visit helperimmerse.in Today"
+      ],
+      "pause_after": 0.38,
+      "start": 267.784,
+      "speech_end": 279.766,
+      "end": 280.146,
+      "duration": 12.363
+    },
+    {
+      "id": "b20",
+      "act": "ACT 06 • END TOGETHER CTA",
+      "voice": "hi-IN-MadhurNeural",
+      "bg": "06_dual_finale.jpg",
+      "pan": "zoom_out_center",
+      "badge": "START TOGETHER • END TOGETHER",
+      "accent": "blue",
+      "headline_hi": "प्राइसिंग, कोर्स डिटेल्स और कस्टम प्रपोज़ल के लिए विज़िट करें helperimmerse.in",
+      "sub_en": "helperimmerse.in  •  laxmi.helperimmerse@gmail.com  •  Handled by Laxmi Sharma",
+      "highlights": [
+        "Website: https://helperimmerse.in",
+        "Direct Email: laxmi.helperimmerse@gmail.com",
+        "HelperImmerse — Learn • Build • Scale"
+      ],
+      "pause_after": 1.7,
+      "start": 280.146,
+      "speech_end": 297.572,
+      "end": 299.272,
+      "duration": 19.126
+    }
+  ],
+  "wav_path": "c:\\Users\\Abhishek\\Desktop\\HelperImmerse\\video\\tmp\\audio\\master_voice_mix.wav"
+}

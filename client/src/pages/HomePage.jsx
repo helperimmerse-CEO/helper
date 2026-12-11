@@ -206,7 +206,12 @@ export default function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
-            {portfolio.slice(0, 3).map((proj) => (
+            {portfolio.length === 0 ? (
+              <div className="md:col-span-3 rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+                Client portfolio case studies published by Administration will appear here.
+              </div>
+            ) : (
+              portfolio.slice(0, 3).map((proj) => (
               <div
                 key={proj._id}
                 className="rounded-2xl bg-slate-50 border border-slate-200 p-6 flex flex-col justify-between hover:border-brand-300 transition"
@@ -234,7 +239,8 @@ export default function HomePage() {
                   ))}
                 </div>
               </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </section>
@@ -260,7 +266,12 @@ export default function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {services.map((srv) => (
+            {services.length === 0 ? (
+              <div className="md:col-span-3 rounded-2xl bg-white border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+                Engineering and consulting services published by Administration will appear here.
+              </div>
+            ) : (
+              services.slice(0, 3).map((srv) => (
               <div
                 key={srv._id}
                 className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between"
@@ -281,7 +292,8 @@ export default function HomePage() {
                   ))}
                 </div>
               </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </section>
@@ -307,7 +319,12 @@ export default function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
-            {courses.map((course) => (
+            {courses.length === 0 ? (
+              <div className="md:col-span-3 rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+                Training courses created from the Admin Dashboard will appear here.
+              </div>
+            ) : (
+              courses.slice(0, 3).map((course) => (
               <div
                 key={course._id}
                 className="rounded-2xl bg-slate-50 border border-slate-200 p-6 flex flex-col justify-between"
@@ -357,7 +374,8 @@ export default function HomePage() {
                   </Link>
                 </div>
               </div>
-            ))}
+              ))
+            )}
           </div>
 
           {/* Upcoming Zoom Live & Free Demo Classes */}
@@ -384,7 +402,12 @@ export default function HomePage() {
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
-              {liveClasses.slice(0, 4).map((lc) => (
+              {liveClasses.length === 0 ? (
+                <div className="md:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 p-6 text-center text-sm text-slate-400">
+                  Upcoming live Zoom classes and free demo sessions scheduled by Administration will appear here.
+                </div>
+              ) : (
+                liveClasses.slice(0, 4).map((lc) => (
                 <div
                   key={lc._id}
                   className="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between gap-3"
@@ -417,7 +440,8 @@ export default function HomePage() {
                     </Link>
                   </div>
                 </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -468,7 +492,12 @@ export default function HomePage() {
             </div>
 
             <div className="lg:col-span-6 space-y-3">
-              {jobs.slice(0, 3).map((job) => (
+              {jobs.length === 0 ? (
+                <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+                  Open job positions published from the Admin Dashboard will appear here.
+                </div>
+              ) : (
+                jobs.slice(0, 3).map((job) => (
                 <div
                   key={job._id}
                   className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex items-center justify-between gap-4"
@@ -489,7 +518,8 @@ export default function HomePage() {
                     Apply
                   </Link>
                 </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
 

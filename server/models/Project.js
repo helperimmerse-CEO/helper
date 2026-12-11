@@ -58,9 +58,15 @@ const projectSchema = new mongoose.Schema(
     },
     communicationLogs: [
       {
+        senderUser: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
         senderName: { type: String, required: true },
         senderRole: { type: String, required: true },
-        message: { type: String, required: true },
+        message: { type: String, default: '' },
+        externalUrl: { type: String, trim: true, default: '' },
+        externalUrlLabel: { type: String, trim: true, default: '' },
+        attachmentFileId: { type: mongoose.Schema.Types.ObjectId, ref: 'FileAsset', default: null },
+        attachmentName: { type: String, default: '' },
+        attachmentMimeType: { type: String, default: '' },
         createdAt: { type: Date, default: Date.now },
       },
     ],

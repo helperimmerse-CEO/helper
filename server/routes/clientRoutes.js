@@ -4,8 +4,10 @@ const clientController = require('../controllers/clientController');
 const { authenticate, authorize } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/sanitize');
 const { handleValidation } = require('../middleware/validate');
+const { createUploader } = require('../middleware/upload');
 
 const router = express.Router();
+const projectUpload = createUploader({ allowedCategories: ['document', 'image'], maxSizeMB: 15 });
 
 router.use(authenticate, authorize('client'));
 
@@ -21,8 +23,7 @@ router.post(
 
 router.post(
   '/projects/:projectId/messages',
-  [body('message').trim().notEmpty().withMessage('Message cannot be empty.')],
-  handleValidation,
+  projectUpload.single('file'),
   asyncHandler(clientController.postProjectMessage)
 );
 

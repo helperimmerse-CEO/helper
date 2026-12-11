@@ -13,6 +13,7 @@ import {
   Layers,
   Bell,
   Settings,
+  Code2,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -70,6 +71,7 @@ export default function AdminDashboard() {
     { id: 'payments', label: 'Payments', icon: CreditCard, badge: metrics.pendingPayments || 0 },
     { id: 'jobs', label: 'Jobs & Applications', icon: FileSpreadsheet },
     { id: 'enquiries', label: 'Enquiries & Support', icon: Inbox, badge: metrics.newEnquiries || 0 },
+    { id: 'services', label: 'Website Services', icon: Code2 },
     { id: 'portfolio', label: 'Portfolio Projects', icon: Layers },
     { id: 'notifications', label: 'Notifications', icon: Bell },
     { id: 'settings', label: 'Website Settings', icon: Settings },
@@ -173,7 +175,7 @@ export default function AdminDashboard() {
         <AdminAcademyPanel subSection={activeTab} onRefreshOverview={loadOverview} />
       )}
 
-      {['jobs', 'enquiries', 'portfolio', 'notifications', 'settings'].includes(activeTab) && (
+      {['jobs', 'enquiries', 'services', 'portfolio', 'notifications', 'settings'].includes(activeTab) && (
         <AdminOperationsPanel subSection={activeTab} onRefreshOverview={loadOverview} />
       )}
     </DashboardLayout>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Briefcase, Download, Layers, Megaphone, Settings, Upload, Trash2 } from 'lucide-react';
+import { Briefcase, Download, Layers, Megaphone, Settings, Upload, Trash2, Code2 } from 'lucide-react';
 import api, { downloadProtectedFile } from '../../../services/api';
 import { useToast } from '../../../context/ToastContext';
 
@@ -28,6 +28,16 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
   const [resumeNotesMap, setResumeNotesMap] = useState({});
 
   const [portfolio, setPortfolio] = useState([]);
+  const [services, setServices] = useState([]);
+  const [newService, setNewService] = useState({
+    title: '',
+    category: 'Engineering',
+    shortDescription: '',
+    fullDescription: '',
+    deliverables: '',
+    technologies: '',
+    orderIndex: 1,
+  });
   const [newProj, setNewProj] = useState({
     title: '',
     category: 'Enterprise Software',
@@ -69,6 +79,9 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
       } else if (subSection === 'portfolio') {
         const res = await api.get('/admin/portfolio');
         setPortfolio(res.data.projects || []);
+      } else if (subSection === 'services') {
+        const res = await api.get('/admin/services');
+        setServices(res.data.services || []);
       } else if (subSection === 'notifications') {
         const res = await api.get('/admin/notifications');
         setNotifications(res.data.notifications || []);
@@ -100,6 +113,36 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
   const handleUpdateJobStatus = async (id, status) => {
     await api.patch(`/admin/jobs/${id}`, { status });
     addToast(`Job marked ${status}.`, 'success');
+    loadData();
+  };
+
+  const handleDeleteJob = async (id) => {
+    await api.delete(`/admin/jobs/${id}`);
+    addToast('Job removed.', 'success');
+    loadData();
+  };
+
+  const handleCreateService = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post('/admin/services', newService);
+      addToast('Service added!', 'success');
+      setNewService({ title: '', category: 'Engineering', shortDescription: '', fullDescription: '', deliverables: '', technologies: '', orderIndex: 1 });
+      loadData();
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Failed to add service.', 'error');
+    }
+  };
+
+  const handleToggleService = async (srv) => {
+    await api.patch(`/admin/services/${srv._id}`, { isActive: !srv.isActive });
+    addToast('Service visibility updated.', 'success');
+    loadData();
+  };
+
+  const handleDeleteService = async (id) => {
+    await api.delete(`/admin/services/${id}`);
+    addToast('Service deleted.', 'success');
     loadData();
   };
 
@@ -233,15 +276,24 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
                   {j.department} &bull; {j.location}
                 </div>
               </div>
-              <select
-                value={j.status}
-                onChange={(e) => handleUpdateJobStatus(j._id, e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold"
-              >
-                <option>Open</option>
-                <option>Paused</option>
-                <option>Closed</option>
-              </select>
+              <div className="flex items-center gap-2">
+                <select
+                  value={j.status}
+                  onChange={(e) => handleUpdateJobStatus(j._id, e.target.value)}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold"
+                >
+                  <option>Open</option>
+                  <option>Paused</option>
+                  <option>Closed</option>
+                </select>
+                <button
+                  onClick={() => handleDeleteJob(j._id)}
+                  className="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100"
+                  title="Delete Vacancy"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -404,6 +456,95 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
             )}
           </div>
         ))}
+      </div>
+    );
+  }
+
+  if (subSection === 'services') {
+    return (
+      <div className="space-y-6">
+        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+          <h2 className="font-display text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <Code2 className="h-5 w-5 text-brand-700" /> Add Website Service
+          </h2>
+          <form onSubmit={handleCreateService} className="grid sm:grid-cols-2 gap-3">
+            <input
+              type="text"
+              required
+              value={newService.title}
+              onChange={(e) => setNewService({ ...newService, title: e.target.value })}
+              placeholder="Service Title (e.g. Custom Software Development)"
+              className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+            />
+            <input
+              type="text"
+              value={newService.category}
+              onChange={(e) => setNewService({ ...newService, category: e.target.value })}
+              placeholder="Category (e.g. Engineering, ServiceNow)"
+              className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+            />
+            <input
+              type="text"
+              required
+              value={newService.shortDescription}
+              onChange={(e) => setNewService({ ...newService, shortDescription: e.target.value })}
+              placeholder="Short summary..."
+              className="sm:col-span-2 px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+            />
+            <input
+              type="text"
+              value={newService.deliverables}
+              onChange={(e) => setNewService({ ...newService, deliverables: e.target.value })}
+              placeholder="Deliverables (comma-separated)"
+              className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+            />
+            <input
+              type="text"
+              value={newService.technologies}
+              onChange={(e) => setNewService({ ...newService, technologies: e.target.value })}
+              placeholder="Technologies (comma-separated)"
+              className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+            />
+            <div className="sm:col-span-2">
+              <button type="submit" className="px-5 py-2 rounded-xl bg-brand-700 text-white text-sm font-semibold">
+                Publish Service
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-3">
+          <h2 className="font-display text-lg font-bold text-slate-900">Published Services ({services.length})</h2>
+          {services.length === 0 ? (
+            <p className="text-xs text-slate-500">No services created yet. Add one above.</p>
+          ) : (
+            services.map((srv) => (
+              <div key={srv._id} className="rounded-xl border border-slate-200 p-3.5 flex justify-between items-center text-sm">
+                <div>
+                  <div className="font-semibold text-slate-900">{srv.title}</div>
+                  <div className="text-xs text-slate-500">{srv.category} &bull; {srv.shortDescription}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleToggleService(srv)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      srv.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'
+                    }`}
+                  >
+                    {srv.isActive ? 'Active' : 'Hidden'}
+                  </button>
+                  <button
+                    onClick={() => handleDeleteService(srv._id)}
+                    className="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100"
+                    title="Delete Service"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       </div>
     );
   }

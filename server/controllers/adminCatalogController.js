@@ -34,6 +34,11 @@ exports.createCategory = async (req, res) => {
   res.status(201).json({ success: true, category });
 };
 
+exports.deleteCategory = async (req, res) => {
+  await CourseCategory.findByIdAndUpdate(req.params.id, { isDeleted: true, isActive: false });
+  res.json({ success: true, message: 'Category deleted.' });
+};
+
 exports.listCourses = async (_req, res) => {
   const courses = await Course.find({ isDeleted: false }).populate('category', 'name').sort({ createdAt: -1 });
   res.json({ success: true, courses });
@@ -47,6 +52,9 @@ exports.createCourse = async (req, res) => {
         .map((s) => s.trim())
         .filter(Boolean);
 
+  const numericPrice = Number(req.body.price);
+  const safePrice = Number.isFinite(numericPrice) && numericPrice >= 0 ? numericPrice : 0;
+
   const course = await Course.create({
     title: req.body.title,
     slug: `${slugify(req.body.title)}-${Date.now().toString(36).slice(-4)}`,
@@ -55,7 +63,8 @@ exports.createCourse = async (req, res) => {
     description: req.body.description,
     level: req.body.level || 'All Levels',
     duration: req.body.duration || '8 Weeks',
-    price: Number(req.body.price || 0),
+    price: safePrice,
+    priceLabel: req.body.priceLabel || (safePrice === 0 && typeof req.body.price === 'string' ? req.body.price : ''),
     instructorName: req.body.instructorName || 'HelperImmerse Senior Faculty',
     syllabus,
     isPublished: req.body.isPublished !== false,
@@ -275,6 +284,11 @@ exports.updateJob = async (req, res) => {
   res.json({ success: true, message: 'Job updated.', job });
 };
 
+exports.deleteJob = async (req, res) => {
+  await Job.findByIdAndUpdate(req.params.id, { isDeleted: true, status: 'Closed' });
+  res.json({ success: true, message: 'Job deleted.' });
+};
+
 exports.listJobApplications = async (_req, res) => {
   const applications = await JobApplication.find({ isDeleted: false })
     .populate('job', 'title department')
@@ -395,6 +409,51 @@ exports.updatePortfolioProject = async (req, res) => {
 };
 
 exports.listServices = async (_req, res) => {
-  const services = await Service.find({ isDeleted: false }).sort({ orderIndex: 1 });
+  const services = await Service.find({ isDeleted: false }).sort({ orderIndex: 1, createdAt: 1 });
   res.json({ success: true, services });
+};
+
+exports.createService = async (req, res) => {
+  const toArr = (v) =>
+    Array.isArray(v)
+      ? v
+      : String(v || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+  const service = await Service.create({
+    title: req.body.title,
+    slug: `${slugify(req.body.title)}-${Date.now().toString(36).slice(-4)}`,
+    category: req.body.category || 'Engineering',
+    shortDescription: req.body.shortDescription,
+    fullDescription: req.body.fullDescription || req.body.shortDescription,
+    deliverables: toArr(req.body.deliverables),
+    technologies: toArr(req.body.technologies),
+    iconName: req.body.iconName || 'Code2',
+    orderIndex: Number(req.body.orderIndex || 1),
+    isActive: req.body.isActive !== false,
+  });
+
+  res.status(201).json({ success: true, message: 'Service created.', service });
+};
+
+exports.updateService = async (req, res) => {
+  const updates = { ...req.body };
+  ['deliverables', 'technologies'].forEach((field) => {
+    if (typeof req.body[field] === 'string') {
+      updates[field] = req.body[field]
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+  });
+  const service = await Service.findByIdAndUpdate(req.params.id, updates, { new: true });
+  if (!service) return res.status(404).json({ success: false, message: 'Service not found.' });
+  res.json({ success: true, message: 'Service updated.', service });
+};
+
+exports.deleteService = async (req, res) => {
+  await Service.findByIdAndUpdate(req.params.id, { isDeleted: true, isActive: false });
+  res.json({ success: true, message: 'Service deleted.' });
 };

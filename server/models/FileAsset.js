@@ -22,17 +22,22 @@ const fileAssetSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      enum: ['avatar', 'resume', 'course_note', 'course_pdf', 'lecture_video', 'project_image', 'general'],
+      enum: ['avatar', 'resume', 'course_note', 'course_pdf', 'lecture_video', 'project_image', 'project_attachment', 'general'],
       required: true,
     },
     visibility: {
       type: String,
-      enum: ['public', 'authenticated', 'enrolled_course', 'admin_only', 'owner_or_admin'],
+      enum: ['public', 'authenticated', 'enrolled_course', 'admin_only', 'owner_or_admin', 'project_participants'],
       default: 'authenticated',
     },
     course: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Course',
+      default: null,
+    },
+    project: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Project',
       default: null,
     },
     uploadedBy: {

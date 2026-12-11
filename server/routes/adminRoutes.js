@@ -51,6 +51,15 @@ router.patch('/clients/:id/assign-employee', asyncHandler(adminController.assign
 router.get('/projects', asyncHandler(adminController.listProjects));
 router.post('/projects', asyncHandler(adminController.createProject));
 router.patch('/projects/:id', asyncHandler(adminController.updateProject));
+router.post(
+  '/projects/:id/messages',
+  materialUpload.single('file'),
+  asyncHandler(adminController.postProjectMessage)
+);
+
+// Student Demo Requests
+router.get('/demo-requests', asyncHandler(adminController.listDemoRequests));
+router.patch('/demo-requests/:id', asyncHandler(adminController.reviewDemoRequest));
 
 // Employees & Tasks
 router.get('/employees', asyncHandler(adminController.listEmployees));
@@ -61,6 +70,7 @@ router.post('/tasks', asyncHandler(adminController.createTask));
 // Courses, Notes, Lectures & Live Classes
 router.get('/categories', asyncHandler(adminCatalogController.listCategories));
 router.post('/categories', asyncHandler(adminCatalogController.createCategory));
+router.delete('/categories/:id', asyncHandler(adminCatalogController.deleteCategory));
 router.get('/courses', asyncHandler(adminCatalogController.listCourses));
 router.post('/courses', asyncHandler(adminCatalogController.createCourse));
 router.patch('/courses/:id', asyncHandler(adminCatalogController.updateCourse));
@@ -92,6 +102,7 @@ router.patch('/payments/:id/verify', asyncHandler(adminController.verifyPayment)
 router.get('/jobs', asyncHandler(adminCatalogController.listJobs));
 router.post('/jobs', asyncHandler(adminCatalogController.createJob));
 router.patch('/jobs/:id', asyncHandler(adminCatalogController.updateJob));
+router.delete('/jobs/:id', asyncHandler(adminCatalogController.deleteJob));
 router.get('/job-applications', asyncHandler(adminCatalogController.listJobApplications));
 router.patch('/job-applications/:id', asyncHandler(adminCatalogController.updateJobApplication));
 
@@ -105,6 +116,9 @@ router.post('/portfolio', imageUpload.single('image'), asyncHandler(adminCatalog
 router.patch('/portfolio/:id', asyncHandler(adminCatalogController.updatePortfolioProject));
 router.delete('/portfolio/:id', asyncHandler(adminCatalogController.deletePortfolioProject));
 router.get('/services', asyncHandler(adminCatalogController.listServices));
+router.post('/services', asyncHandler(adminCatalogController.createService));
+router.patch('/services/:id', asyncHandler(adminCatalogController.updateService));
+router.delete('/services/:id', asyncHandler(adminCatalogController.deleteService));
 
 // Notifications & Website Settings
 router.get('/notifications', asyncHandler(adminController.listNotifications));

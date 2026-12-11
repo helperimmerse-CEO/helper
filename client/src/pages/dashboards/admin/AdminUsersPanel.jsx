@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Search, UserPlus, KeyRound, Trash2, BookPlus, FolderPlus, CheckSquare } from 'lucide-react';
 import api from '../../../services/api';
+import ProjectThread from '../../../components/ProjectThread';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 
@@ -568,38 +569,50 @@ export default function AdminUsersPanel({ subSection, onRefreshOverview }) {
           ))}
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-3">
+        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
           <h2 className="font-display text-lg font-bold text-slate-900">Active Projects ({projects.length})</h2>
           {projects.map((p) => (
-            <div key={p._id} className="rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="font-semibold text-sm text-slate-900">
-                  {p.title} ({p.projectCode})
+            <div key={p._id} className="rounded-xl border border-slate-200 p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="font-semibold text-sm text-slate-900">
+                    {p.title} ({p.projectCode})
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    Client: {p.client?.companyName || 'Internal'} &bull; {p.serviceType}
+                  </div>
                 </div>
-                <div className="text-xs text-slate-500">Client: {p.client?.companyName || 'Internal'}</div>
+                <div className="flex items-center gap-2">
+                  <select
+                    value={p.status}
+                    onChange={(e) => handleUpdateProjectStatus(p._id, e.target.value, p.progressPercent)}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold"
+                  >
+                    <option>Scoping</option>
+                    <option>In Progress</option>
+                    <option>UAT / Review</option>
+                    <option>Completed</option>
+                    <option>On Hold</option>
+                  </select>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    defaultValue={p.progressPercent}
+                    onBlur={(e) => handleUpdateProjectStatus(p._id, p.status, Number(e.target.value))}
+                    className="w-16 px-2 py-1.5 rounded-lg border border-slate-200 text-xs"
+                    title="Progress %"
+                  />
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <select
-                  value={p.status}
-                  onChange={(e) => handleUpdateProjectStatus(p._id, e.target.value, p.progressPercent)}
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold"
-                >
-                  <option>Scoping</option>
-                  <option>In Progress</option>
-                  <option>UAT / Review</option>
-                  <option>Completed</option>
-                  <option>On Hold</option>
-                </select>
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  defaultValue={p.progressPercent}
-                  onBlur={(e) => handleUpdateProjectStatus(p._id, p.status, Number(e.target.value))}
-                  className="w-16 px-2 py-1.5 rounded-lg border border-slate-200 text-xs"
-                  title="Progress %"
-                />
-              </div>
+
+              <ProjectThread
+                project={p}
+                endpoint={`/admin/projects/${p._id}/messages`}
+                isAdmin={true}
+                onPosted={loadData}
+                placeholder="Post update, share feedback, or paste GitHub / staging link for the client..."
+              />
             </div>
           ))}
         </div>

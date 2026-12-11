@@ -34,6 +34,12 @@ router.post(
 router.get('/courses/:courseId/content', asyncHandler(studentController.getEnrolledCourseContent));
 router.post('/courses/:courseId/lectures/:lectureId/complete', asyncHandler(studentController.markLectureComplete));
 router.post('/courses/:courseId/assignments/:assignmentId/submit', asyncHandler(studentController.submitAssignment));
+router.post(
+  '/demo-requests',
+  [body('courseId').notEmpty().withMessage('Please select a course for the demo request.')],
+  handleValidation,
+  asyncHandler(studentController.createDemoRequest)
+);
 router.post('/live-classes/:classId/register', asyncHandler(studentController.registerForLiveClass));
 
 router.post(

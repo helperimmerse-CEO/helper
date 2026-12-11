@@ -45,6 +45,12 @@ export default function StudentDashboard() {
     transactionReference: '',
     studentNote: '',
   });
+  const [demoForm, setDemoForm] = useState({
+    courseId: '',
+    preferredLanguage: 'English',
+    preferredSlot: '',
+    note: '',
+  });
   const [assignmentInputs, setAssignmentInputs] = useState({});
   const [supportForm, setSupportForm] = useState({
     category: 'Course Content',
@@ -87,12 +93,15 @@ export default function StudentDashboard() {
       if (!purchaseForm.courseId && res.data.catalogCourses?.length) {
         setPurchaseForm((p) => ({ ...p, courseId: res.data.catalogCourses[0]._id }));
       }
+      if (!demoForm.courseId && res.data.catalogCourses?.length) {
+        setDemoForm((d) => ({ ...d, courseId: res.data.catalogCourses[0]._id }));
+      }
     } catch (err) {
       addToast(err.response?.data?.message || 'Failed to load student dashboard.', 'error');
     } finally {
       setLoading(false);
     }
-  }, [addToast, purchaseForm.courseId]);
+  }, [addToast, purchaseForm.courseId, demoForm.courseId]);
 
   useEffect(() => {
     loadDashboard();
@@ -153,6 +162,19 @@ export default function StudentDashboard() {
       await loadDashboard();
     } catch (err) {
       addToast(err.response?.data?.message || 'Registration failed.', 'error');
+    }
+  };
+
+  const handleDemoRequestSubmit = async (e) => {
+    e.preventDefault();
+    if (!demoForm.courseId) return addToast('Please select a course for your demo request.', 'error');
+    try {
+      const res = await api.post('/student/demo-requests', demoForm);
+      addToast(res.data.message, 'success');
+      setDemoForm((d) => ({ ...d, preferredSlot: '', note: '' }));
+      await loadDashboard();
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Could not submit demo request.', 'error');
     }
   };
 
@@ -344,6 +366,61 @@ export default function StudentDashboard() {
             </span>
           </div>
 
+          {/* Course Live Zoom Classes */}
+          <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+            <h3 className="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
+              <Video className="h-5 w-5 text-emerald-600" /> Live Classes &amp; Zoom Details
+            </h3>
+            {!(classroom.liveClasses || []).length ? (
+              <p className="text-xs text-slate-500">No live classes scheduled for this course yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {classroom.liveClasses.map((lc) => (
+                  <div
+                    key={lc._id}
+                    className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                          {lc.platform || 'Zoom'} &bull; {lc.status}
+                        </span>
+                        {lc.isFreeDemo && (
+                          <span className="px-2 py-0.5 rounded-full bg-brand-100 text-brand-800 text-[11px] font-bold">
+                            Demo Session
+                          </span>
+                        )}
+                      </div>
+                      <div className="font-semibold text-sm text-slate-900">{lc.title}</div>
+                      <div className="text-xs text-slate-600">
+                        {new Date(lc.scheduledAt).toLocaleString()} &bull; {lc.durationMinutes} mins &bull; Mentor:{' '}
+                        {lc.instructorName}
+                      </div>
+                      {lc.description && <p className="text-xs text-slate-500">{lc.description}</p>}
+                      {(lc.meetingId || lc.passcode) && (
+                        <div className="text-xs font-medium text-emerald-900 bg-emerald-50 border border-emerald-200 inline-block px-2.5 py-1 rounded mt-1">
+                          {lc.meetingId && <span>Meeting ID: <strong>{lc.meetingId}</strong></span>}
+                          {lc.meetingId && lc.passcode && <span> &bull; </span>}
+                          {lc.passcode && <span>Passcode: <strong>{lc.passcode}</strong></span>}
+                        </div>
+                      )}
+                    </div>
+                    {lc.meetingLink && (
+                      <a
+                        href={lc.meetingLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shrink-0"
+                      >
+                        Join Live Class <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* Recorded Lectures */}
           <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
             <h3 className="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
@@ -494,7 +571,8 @@ export default function StudentDashboard() {
                 >
                   {(data?.catalogCourses || []).map((c) => (
                     <option key={c._id} value={c._id}>
-                      {c.title} — {c.currency || 'INR'} {c.price}
+                      {c.title} —{' '}
+                      {c.priceLabel || (Number(c.price) > 0 ? `${c.currency || 'INR'} ${c.price}` : 'To Be Discussed')}
                     </option>
                   ))}
                 </select>
@@ -560,84 +638,196 @@ export default function StudentDashboard() {
         </div>
       )}
 
-      {/* Live Classes Tab */}
+      {/* Live Classes & Demo Requests Tab */}
       {activeTab === 'live' && (
-        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
-          <div>
-            <h2 className="font-display text-xl font-bold text-slate-900">
-              Upcoming Live Zoom Classes &amp; Free Demo Sessions
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Free Demo Zoom links unlock immediately when you register. Paid cohort Zoom links unlock automatically
-              after Admin approves your course payment.
-            </p>
-          </div>
-          {!data?.liveClasses?.length ? (
-            <p className="text-sm text-slate-500">No live classes scheduled yet.</p>
-          ) : (
-            <div className="space-y-3">
-              {data.liveClasses.map((lc) => (
-                <div
-                  key={lc._id}
-                  className="rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                          lc.isFreeDemo ? 'bg-emerald-100 text-emerald-800' : 'bg-brand-50 text-brand-700'
-                        }`}
-                      >
-                        {lc.isFreeDemo ? 'FREE DEMO • ZOOM' : `${lc.course?.title || 'COURSE'} • ZOOM`}
-                      </span>
-                      <span className="text-xs font-semibold text-slate-500">{lc.status}</span>
-                    </div>
-                    <div className="font-semibold text-slate-900">{lc.title}</div>
-                    <div className="text-xs text-slate-500">
-                      {new Date(lc.scheduledAt).toLocaleString()} &bull; {lc.durationMinutes} mins &bull; Mentor:{' '}
-                      {lc.instructorName}
-                    </div>
-                    {!lc.zoomLocked && lc.meetingId && (
-                      <div className="text-xs font-medium text-emerald-800 bg-emerald-50 inline-block px-2.5 py-1 rounded">
-                        Zoom ID: {lc.meetingId} {lc.passcode ? `• Passcode: ${lc.passcode}` : ''}
-                      </div>
-                    )}
+        <div className="space-y-6">
+          {/* Request Free Demo Form */}
+          <div className="grid lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-6 rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+              <div>
+                <h2 className="font-display text-lg font-bold text-slate-900">Request a Demo Class</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Choose the course you want a live demo for. After Admin approves your request, matching demo Zoom
+                  links unlock right below.
+                </p>
+              </div>
+              {!(data?.catalogCourses || []).length ? (
+                <p className="text-xs text-slate-500">No published courses available yet.</p>
+              ) : (
+                <form onSubmit={handleDemoRequestSubmit} className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Select Course for Demo</label>
+                    <select
+                      required
+                      value={demoForm.courseId}
+                      onChange={(e) => setDemoForm({ ...demoForm, courseId: e.target.value })}
+                      className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+                    >
+                      {(data?.catalogCourses || []).map((c) => (
+                        <option key={c._id} value={c._id}>
+                          {c.title}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {!lc.zoomLocked && lc.meetingLink ? (
-                      <a
-                        href={lc.meetingLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Language Preference</label>
+                      <select
+                        value={demoForm.preferredLanguage}
+                        onChange={(e) => setDemoForm({ ...demoForm, preferredLanguage: e.target.value })}
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
                       >
-                        Join Zoom <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
-                        <Lock className="h-3.5 w-3.5" />
-                        {lc.isFreeDemo ? 'Register to Unlock Zoom' : 'Locked (Payment Approval Needed)'}
-                      </span>
-                    )}
-
-                    {(lc.isFreeDemo || lc.hasCourseAccess) && (
-                      <button
-                        onClick={() => handleRegisterLiveClass(lc._id)}
-                        disabled={lc.isRegistered}
-                        className={`px-4 py-2 rounded-lg text-xs font-semibold ${
-                          lc.isRegistered
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-brand-700 text-white hover:bg-brand-800'
-                        }`}
-                      >
-                        {lc.isRegistered ? 'Registered' : lc.isFreeDemo ? 'Register Free Demo' : 'Register Seat'}
-                      </button>
-                    )}
+                        <option value="English">English</option>
+                        <option value="Hindi">Hindi</option>
+                        <option value="Any">Hindi or English</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Preferred Time Slot</label>
+                      <input
+                        type="text"
+                        value={demoForm.preferredSlot}
+                        onChange={(e) => setDemoForm({ ...demoForm, preferredSlot: e.target.value })}
+                        placeholder="e.g. Evening 7 PM / Friday"
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+                      />
+                    </div>
                   </div>
-                </div>
-              ))}
+                  <textarea
+                    rows={2}
+                    value={demoForm.note}
+                    onChange={(e) => setDemoForm({ ...demoForm, note: e.target.value })}
+                    placeholder="Questions or topics you want covered in the demo..."
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    className="px-5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold"
+                  >
+                    Submit Demo Request
+                  </button>
+                </form>
+              )}
             </div>
-          )}
+
+            <div className="lg:col-span-6 rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-3">
+              <h2 className="font-display text-lg font-bold text-slate-900">
+                My Demo Requests ({data?.demoRequests?.length || 0})
+              </h2>
+              {!(data?.demoRequests || []).length ? (
+                <p className="text-xs text-slate-500">
+                  No demo requests submitted yet. Select a course on the left to request a demo.
+                </p>
+              ) : (
+                <div className="space-y-2.5 max-h-72 overflow-y-auto">
+                  {data.demoRequests.map((dr) => (
+                    <div key={dr._id} className="rounded-xl border border-slate-200 p-3 text-xs space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-slate-900">{dr.course?.title || 'Course'}</span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full font-bold ${
+                            STATUS_BADGES[dr.status] || 'bg-slate-100 text-slate-700'
+                          }`}
+                        >
+                          {dr.status}
+                        </span>
+                      </div>
+                      <div className="text-slate-500">
+                        Language: {dr.preferredLanguage} {dr.preferredSlot ? `• Slot: ${dr.preferredSlot}` : ''}
+                      </div>
+                      {dr.adminRemarks && (
+                        <div className="text-slate-600 bg-slate-50 p-2 rounded">Admin Note: {dr.adminRemarks}</div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+            <div>
+              <h2 className="font-display text-xl font-bold text-slate-900">
+                My Course Live Classes &amp; Approved Demos ({data?.liveClasses?.length || 0})
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Showing only live Zoom classes for your enrolled courses and demo sessions approved by Administration.
+              </p>
+            </div>
+            {!data?.liveClasses?.length ? (
+              <div className="rounded-xl bg-slate-50 border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+                No live classes assigned to your account yet. Request a course demo above or enroll in a course to unlock
+                its live Zoom sessions.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {data.liveClasses.map((lc) => (
+                  <div
+                    key={lc._id}
+                    className="rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                            lc.isFreeDemo ? 'bg-emerald-100 text-emerald-800' : 'bg-brand-50 text-brand-700'
+                          }`}
+                        >
+                          {lc.isFreeDemo
+                            ? `APPROVED DEMO • ${lc.course?.title || 'COURSE'}`
+                            : `${lc.course?.title || 'COURSE'} • ZOOM`}
+                        </span>
+                        <span className="text-xs font-semibold text-slate-500">{lc.status}</span>
+                      </div>
+                      <div className="font-semibold text-slate-900">{lc.title}</div>
+                      <div className="text-xs text-slate-500">
+                        {new Date(lc.scheduledAt).toLocaleString()} &bull; {lc.durationMinutes} mins &bull; Mentor:{' '}
+                        {lc.instructorName}
+                      </div>
+                      {!lc.zoomLocked && (lc.meetingId || lc.passcode) && (
+                        <div className="text-xs font-medium text-emerald-800 bg-emerald-50 inline-block px-2.5 py-1 rounded">
+                          {lc.meetingId ? `Zoom ID: ${lc.meetingId}` : ''}{' '}
+                          {lc.passcode ? `• Passcode: ${lc.passcode}` : ''}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {!lc.zoomLocked && lc.meetingLink ? (
+                        <a
+                          href={lc.meetingLink}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
+                        >
+                          Join Zoom <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                          <Lock className="h-3.5 w-3.5" />
+                          {lc.isFreeDemo ? 'Register to Unlock Zoom' : 'Locked (Payment Approval Needed)'}
+                        </span>
+                      )}
+
+                      {(lc.isApprovedDemo || lc.hasCourseAccess) && (
+                        <button
+                          onClick={() => handleRegisterLiveClass(lc._id)}
+                          disabled={lc.isRegistered}
+                          className={`px-4 py-2 rounded-lg text-xs font-semibold ${
+                            lc.isRegistered
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-brand-700 text-white hover:bg-brand-800'
+                          }`}
+                        >
+                          {lc.isRegistered ? 'Registered' : lc.isFreeDemo ? 'Confirm Demo Seat' : 'Register Seat'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 

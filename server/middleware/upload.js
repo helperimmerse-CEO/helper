@@ -64,7 +64,10 @@ function createUploader({ allowedCategories = ['image', 'document', 'video'], ma
 /**
  * Persists an uploaded Multer file into FileAsset metadata (and buffer in serverless mode).
  */
-async function persistUploadedFile(file, { category = 'general', visibility = 'authenticated', course = null, uploadedBy = null } = {}) {
+async function persistUploadedFile(
+  file,
+  { category = 'general', visibility = 'authenticated', course = null, project = null, uploadedBy = null } = {}
+) {
   if (!file) return null;
 
   const storageType = isServerless || file.buffer ? 'mongodb' : 'local';
@@ -75,6 +78,7 @@ async function persistUploadedFile(file, { category = 'general', visibility = 'a
     category,
     visibility,
     course,
+    project,
     uploadedBy,
     storageType,
     localPath: storageType === 'local' ? file.filename : '',

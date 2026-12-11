@@ -683,13 +683,39 @@ async function runSeedCatalog() {
   }
 }
 
+/**
+ * Ensures ONLY AdminSetting (site_settings) exists automatically so website branding,
+ * announcements, and manual payment settings remain available on a fresh database.
+ * Courses, categories, services, jobs, portfolio projects, live classes, notes, and
+ * lectures are NEVER auto-inserted on server startup or page load — Admin creates them
+ * manually from the Admin Dashboard.
+ */
 async function ensurePublicCatalogSeeded() {
   if (!activeSeedingPromise) {
-    activeSeedingPromise = runSeedCatalog().finally(() => {
+    activeSeedingPromise = AdminSetting.findOneAndUpdate(
+      { key: 'site_settings' },
+      { $setOnInsert: { key: 'site_settings' } },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    ).finally(() => {
       activeSeedingPromise = null;
     });
   }
   return activeSeedingPromise;
 }
 
-module.exports = { ensurePublicCatalogSeeded };
+if (require.main === module) {
+  require('dotenv').config();
+  const connectDB = require('../config/db');
+  connectDB()
+    .then(() => runSeedCatalog())
+    .then(() => {
+      console.log('Manual catalog seed completed.');
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error('Manual catalog seed failed:', err);
+      process.exit(1);
+    });
+}
+
+module.exports = { ensurePublicCatalogSeeded, runSeedCatalog };

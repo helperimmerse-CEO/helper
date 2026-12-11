@@ -5,10 +5,10 @@ import {
   LifeBuoy,
   Bell,
   Building2,
-  MessageSquare,
   UserCheck,
 } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout';
+import ProjectThread from '../../components/ProjectThread';
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 
@@ -16,7 +16,6 @@ export default function ClientDashboard() {
   const [activeTab, setActiveTab] = useState('projects');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [projectMessage, setProjectMessage] = useState({});
   const [requestForm, setRequestForm] = useState({
     serviceType: 'Software Development',
     budgetRange: 'To Be Discussed',
@@ -78,19 +77,6 @@ export default function ClientDashboard() {
       await loadDashboard();
     } catch (err) {
       addToast(err.response?.data?.message || 'Failed to submit request.', 'error');
-    }
-  };
-
-  const handleSendMessage = async (projectId) => {
-    const message = (projectMessage[projectId] || '').trim();
-    if (!message) return;
-    try {
-      await api.post(`/client/projects/${projectId}/messages`, { message });
-      setProjectMessage({ ...projectMessage, [projectId]: '' });
-      addToast('Message posted to project log.', 'success');
-      await loadDashboard();
-    } catch (err) {
-      addToast(err.response?.data?.message || 'Failed to post message.', 'error');
     }
   };
 
@@ -201,35 +187,13 @@ export default function ClientDashboard() {
                   <div className="h-full bg-brand-600 rounded-full" style={{ width: `${proj.progressPercent}%` }} />
                 </div>
 
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-                  <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                    <MessageSquare className="h-4 w-4 text-brand-700" /> Communication History
-                  </div>
-                  <div className="space-y-2 max-h-48 overflow-y-auto">
-                    {(proj.communicationLogs || []).map((log, i) => (
-                      <div key={i} className="text-xs bg-white p-2.5 rounded-lg border border-slate-100">
-                        <span className="font-bold text-slate-900">{log.senderName}</span>{' '}
-                        <span className="text-slate-400">({log.senderRole}):</span>{' '}
-                        <span className="text-slate-700">{log.message}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={projectMessage[proj._id] || ''}
-                      onChange={(e) => setProjectMessage({ ...projectMessage, [proj._id]: e.target.value })}
-                      placeholder="Write a message to your project team..."
-                      className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs"
-                    />
-                    <button
-                      onClick={() => handleSendMessage(proj._id)}
-                      className="px-4 py-2 rounded-lg bg-brand-700 text-white text-xs font-semibold"
-                    >
-                      Send
-                    </button>
-                  </div>
-                </div>
+                <ProjectThread
+                  project={proj}
+                  endpoint={`/client/projects/${proj._id}/messages`}
+                  isAdmin={false}
+                  onPosted={loadDashboard}
+                  placeholder="Reply to team, ask questions, or attach a screenshot/document to clarify an issue..."
+                />
               </div>
             ))
           )}

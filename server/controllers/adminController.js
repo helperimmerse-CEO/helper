@@ -13,9 +13,11 @@ const ResumeRequest = require('../models/ResumeRequest');
 const TechnicalProblemRequest = require('../models/TechnicalProblemRequest');
 const Project = require('../models/Project');
 const Task = require('../models/Task');
+const DemoRequest = require('../models/DemoRequest');
 const Notification = require('../models/Notification');
 const AdminSetting = require('../models/AdminSetting');
 const { generateCode, getPagination } = require('../utils/helpers');
+const { appendProjectConversationEntry } = require('../utils/projectMessages');
 const {
   sendEmployeeOnboardingEmail,
   sendPaymentApprovedEmail,
@@ -376,6 +378,82 @@ exports.updateProject = async (req, res) => {
   );
   if (!project) return res.status(404).json({ success: false, message: 'Project not found.' });
   res.json({ success: true, message: 'Project updated.', project });
+};
+
+exports.postProjectMessage = async (req, res) => {
+  const project = await Project.findOne({ _id: req.params.id, isDeleted: false }).populate({
+    path: 'client',
+    populate: { path: 'user', select: '_id name email' },
+  });
+  if (!project) {
+    return res.status(404).json({ success: false, message: 'Project not found.' });
+  }
+
+  await appendProjectConversationEntry(project, req, req.user.role === 'super_admin' ? 'admin' : req.user.role);
+
+  if (project.client?.user?._id) {
+    await Notification.create({
+      title: `Project Update: ${project.title}`,
+      message: `${req.user.name} posted an update/deliverable on ${project.projectCode}.`,
+      type: 'project',
+      targetAudience: 'individual',
+      recipientUser: project.client.user._id,
+      createdBy: req.user._id,
+    });
+  }
+
+  const updated = await Project.findById(project._id)
+    .populate({ path: 'client', populate: { path: 'user', select: 'name email' } })
+    .populate({ path: 'assignedEmployees', populate: { path: 'user', select: 'name email' } });
+
+  res.status(201).json({ success: true, message: 'Comment posted to project thread.', project: updated });
+};
+
+// ---------------- DEMO REQUESTS ----------------
+
+exports.listDemoRequests = async (_req, res) => {
+  const demoRequests = await DemoRequest.find({ isDeleted: false })
+    .populate({ path: 'student', populate: { path: 'user', select: 'name email phone' } })
+    .populate('course', 'title')
+    .sort({ createdAt: -1 });
+  res.json({ success: true, demoRequests });
+};
+
+exports.reviewDemoRequest = async (req, res) => {
+  const { status, adminRemarks } = req.body;
+  if (!['Approved', 'Rejected', 'Pending'].includes(status)) {
+    return res.status(400).json({ success: false, message: 'Invalid demo request status.' });
+  }
+
+  const demoRequest = await DemoRequest.findOne({ _id: req.params.id, isDeleted: false })
+    .populate('course', 'title')
+    .populate('user', '_id name email');
+
+  if (!demoRequest) {
+    return res.status(404).json({ success: false, message: 'Demo request not found.' });
+  }
+
+  demoRequest.status = status;
+  demoRequest.adminRemarks = adminRemarks || '';
+  demoRequest.reviewedBy = req.user._id;
+  demoRequest.reviewedAt = new Date();
+  await demoRequest.save();
+
+  if (demoRequest.user?._id) {
+    await Notification.create({
+      title: `Demo Request ${status}: ${demoRequest.course?.title || 'Course'}`,
+      message:
+        status === 'Approved'
+          ? `Your demo request for "${demoRequest.course?.title}" is approved. Check Live Zoom & Demos on your dashboard.`
+          : adminRemarks || `Your demo request status was updated to ${status}.`,
+      type: 'live_class',
+      targetAudience: 'individual',
+      recipientUser: demoRequest.user._id,
+      createdBy: req.user._id,
+    });
+  }
+
+  res.json({ success: true, message: `Demo request marked as ${status}.`, demoRequest });
 };
 
 // ---------------- EMPLOYEE & TASK MANAGEMENT ----------------

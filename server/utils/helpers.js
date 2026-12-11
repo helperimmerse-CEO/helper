@@ -21,8 +21,23 @@ function getPagination(query) {
   return { page, limit, skip };
 }
 
+function sanitizeHttpUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 module.exports = {
   generateCode,
   slugify,
   getPagination,
+  sanitizeHttpUrl,
 };

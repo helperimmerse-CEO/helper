@@ -5,6 +5,7 @@ const Project = require('../models/Project');
 const Notification = require('../models/Notification');
 const TechnicalProblemRequest = require('../models/TechnicalProblemRequest');
 const { sendClientEnquiryConfirmationEmail, sendAdminNotificationEmail } = require('../services/emailService');
+const { appendProjectConversationEntry } = require('../utils/projectMessages');
 
 async function getClientProfile(userId) {
   return Client.findOne({ user: userId, isDeleted: false }).populate({
@@ -121,12 +122,13 @@ exports.postProjectMessage = async (req, res) => {
     return res.status(404).json({ success: false, message: 'Project not found or access denied.' });
   }
 
-  project.communicationLogs.push({
-    senderName: req.user.name,
-    senderRole: 'client',
-    message: req.body.message,
+  const entry = await appendProjectConversationEntry(project, req, 'client');
+
+  await sendAdminNotificationEmail({
+    subject: `Client Reply on Project ${project.projectCode}: ${project.title}`,
+    heading: 'New Client Project Message',
+    detailsHtml: `<p><strong>Client:</strong> ${req.user.name} (${client.companyName})</p><p><strong>Message:</strong> ${entry.message || '(Attachment / URL only)'}</p>${entry.externalUrl ? `<p><strong>Link:</strong> ${entry.externalUrl}</p>` : ''}${entry.attachmentName ? `<p><strong>Attachment:</strong> ${entry.attachmentName}</p>` : ''}`,
   });
-  await project.save();
 
   res.json({ success: true, message: 'Message added to project communication log.', project });
 };

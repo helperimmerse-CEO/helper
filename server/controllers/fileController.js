@@ -2,6 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const FileAsset = require('../models/FileAsset');
 const Student = require('../models/Student');
+const Client = require('../models/Client');
+const Project = require('../models/Project');
 const Enrollment = require('../models/Enrollment');
 const Payment = require('../models/Payment');
 const { uploadsDir } = require('../middleware/upload');
@@ -72,6 +74,25 @@ exports.downloadProtectedAsset = async (req, res) => {
       return streamFileAsset(res, asset, req.query.inline === 'true');
     }
     return res.status(403).json({ success: false, message: 'You do not have access to this private file.' });
+  }
+
+  if (asset.visibility === 'project_participants') {
+    if (asset.uploadedBy && asset.uploadedBy.toString() === req.user._id.toString()) {
+      return streamFileAsset(res, asset, req.query.inline === 'true');
+    }
+    if (role === 'employee') {
+      return streamFileAsset(res, asset, req.query.inline === 'true');
+    }
+    if (role === 'client' && asset.project) {
+      const client = await Client.findOne({ user: req.user._id, isDeleted: false });
+      if (client) {
+        const ownsProject = await Project.exists({ _id: asset.project, client: client._id, isDeleted: false });
+        if (ownsProject) {
+          return streamFileAsset(res, asset, req.query.inline === 'true');
+        }
+      }
+    }
+    return res.status(403).json({ success: false, message: 'You do not have access to this project attachment.' });
   }
 
   if (asset.visibility === 'enrolled_course') {

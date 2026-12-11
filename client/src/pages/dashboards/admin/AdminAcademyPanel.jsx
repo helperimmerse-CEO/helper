@@ -14,18 +14,34 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
     categoryId: '',
     shortDescription: '',
     description: '',
-    price: 'To be discuss',
+    price: 0,
+    priceLabel: '',
     duration: '8 Weeks',
     level: 'All Levels',
     syllabus: '',
   });
   const [selectedCourseId, setSelectedCourseId] = useState('');
-  const [courseMaterials, setCourseMaterials] = useState({ notes: [], lectures: [] });
+  const [courseMaterials, setCourseMaterials] = useState({ notes: [], lectures: [], liveClasses: [] });
   const [noteForm, setNoteForm] = useState({ title: '', moduleName: 'Core Module', contentMarkdown: '' });
   const [noteFile, setNoteFile] = useState(null);
   const [lectureForm, setLectureForm] = useState({ title: '', moduleName: 'Core Lectures', durationMinutes: 45, videoUrl: '' });
+  const [courseLiveForm, setCourseLiveForm] = useState({
+    title: '',
+    description: '',
+    instructorName: 'HelperImmerse Mentor',
+    platform: 'Zoom',
+    isFreeDemo: false,
+    scheduledAt: '',
+    durationMinutes: 60,
+    meetingLink: '',
+    meetingId: '',
+    passcode: '',
+    notifyStudents: true,
+  });
 
   const [liveClasses, setLiveClasses] = useState([]);
+  const [demoRequests, setDemoRequests] = useState([]);
+  const [demoRemarksMap, setDemoRemarksMap] = useState({});
   const [newLiveClass, setNewLiveClass] = useState({
     courseId: '',
     title: '',
@@ -49,7 +65,11 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
     if (!cid) return;
     try {
       const res = await api.get(`/admin/courses/${cid}/materials`);
-      setCourseMaterials({ notes: res.data.notes || [], lectures: res.data.lectures || [] });
+      setCourseMaterials({
+        notes: res.data.notes || [],
+        lectures: res.data.lectures || [],
+        liveClasses: res.data.liveClasses || [],
+      });
     } catch {
       // ignore
     }
@@ -70,9 +90,14 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
           await loadMaterials(activeCid);
         }
       } else if (subSection === 'live') {
-        const [lcRes, cRes] = await Promise.all([api.get('/admin/live-classes'), api.get('/admin/courses')]);
+        const [lcRes, cRes, drRes] = await Promise.all([
+          api.get('/admin/live-classes'),
+          api.get('/admin/courses'),
+          api.get('/admin/demo-requests'),
+        ]);
         setLiveClasses(lcRes.data.liveClasses || []);
         setCourses(cRes.data.courses || []);
+        setDemoRequests(drRes.data.demoRequests || []);
       } else if (subSection === 'payments') {
         const res = await api.get('/admin/payments', { params: { status: paymentFilter || undefined } });
         setPayments(res.data.payments || []);
@@ -99,12 +124,22 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
     }
   };
 
+  const handleDeleteCategory = async (catId) => {
+    try {
+      await api.delete(`/admin/categories/${catId}`);
+      addToast('Category removed.', 'success');
+      loadData();
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Delete failed.', 'error');
+    }
+  };
+
   const handleCreateCourse = async (e) => {
     e.preventDefault();
     try {
       await api.post('/admin/courses', newCourse);
       addToast('Course published!', 'success');
-      setNewCourse((p) => ({ ...p, title: '', shortDescription: '', description: '', syllabus: '' }));
+      setNewCourse((p) => ({ ...p, title: '', shortDescription: '', description: '', priceLabel: '', syllabus: '' }));
       loadData();
       onRefreshOverview?.();
     } catch (err) {
@@ -165,6 +200,50 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
     await api.delete(`/admin/courses/${selectedCourseId}/lectures/${lectureId}`);
     addToast('Recorded lecture removed.', 'success');
     loadMaterials(selectedCourseId);
+  };
+
+  const handleAddCourseLiveClass = async (e) => {
+    e.preventDefault();
+    if (!selectedCourseId) return addToast('Select a course first.', 'error');
+    try {
+      await api.post('/admin/live-classes', { ...courseLiveForm, courseId: selectedCourseId });
+      addToast('Course live Zoom class added!', 'success');
+      setCourseLiveForm({
+        title: '',
+        description: '',
+        instructorName: 'HelperImmerse Mentor',
+        platform: 'Zoom',
+        isFreeDemo: false,
+        scheduledAt: '',
+        durationMinutes: 60,
+        meetingLink: '',
+        meetingId: '',
+        passcode: '',
+        notifyStudents: true,
+      });
+      loadMaterials(selectedCourseId);
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Failed to add live class.', 'error');
+    }
+  };
+
+  const handleDeleteCourseLiveClass = async (classId) => {
+    await api.delete(`/admin/live-classes/${classId}`);
+    addToast('Course live class removed.', 'success');
+    loadMaterials(selectedCourseId);
+  };
+
+  const handleReviewDemoRequest = async (id, status) => {
+    try {
+      const res = await api.patch(`/admin/demo-requests/${id}`, {
+        status,
+        adminRemarks: demoRemarksMap[id] || '',
+      });
+      addToast(res.data.message, 'success');
+      loadData();
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Failed to review demo request.', 'error');
+    }
   };
 
   const handleCreateLiveClass = async (e) => {
@@ -236,8 +315,16 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
             </form>
             <div className="flex flex-wrap gap-1.5">
               {categories.map((cat) => (
-                <span key={cat._id} className="px-3 py-1 rounded-full bg-slate-100 text-xs font-medium text-slate-700">
-                  {cat.name}
+                <span key={cat._id} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-xs font-medium text-slate-700">
+                  <span>{cat.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteCategory(cat._id)}
+                    className="text-slate-400 hover:text-rose-600 font-bold"
+                    title="Delete Category"
+                  >
+                    &times;
+                  </button>
                 </span>
               ))}
             </div>
@@ -271,9 +358,17 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
               <input
                 type="number"
                 required
+                min={0}
                 value={newCourse.price}
                 onChange={(e) => setNewCourse({ ...newCourse, price: Number(e.target.value) })}
-                placeholder="Price (INR)"
+                placeholder="Price (INR, 0 if TBD)"
+                className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+              />
+              <input
+                type="text"
+                value={newCourse.priceLabel}
+                onChange={(e) => setNewCourse({ ...newCourse, priceLabel: e.target.value })}
+                placeholder="Optional Price Label (e.g. To Be Discussed)"
                 className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
               />
               <input
@@ -328,10 +423,12 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
           ))}
         </div>
 
-        {/* Upload & Manage PDF Notes + Lectures */}
+        {/* Upload & Manage PDF Notes + Recorded Lectures + Course Live Classes */}
         <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-bold text-slate-900">Upload &amp; Manage PDF Notes &amp; Lectures</h2>
+            <h2 className="font-display text-lg font-bold text-slate-900">
+              Manage Course Content: Notes, Recorded Lectures &amp; Live Zoom Classes
+            </h2>
             <select
               value={selectedCourseId}
               onChange={(e) => {
@@ -340,17 +437,21 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
               }}
               className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium"
             >
-              {courses.map((c) => (
-                <option key={c._id} value={c._id}>
-                  {c.title}
-                </option>
-              ))}
+              {courses.length === 0 ? (
+                <option value="">Create a course first...</option>
+              ) : (
+                courses.map((c) => (
+                  <option key={c._id} value={c._id}>
+                    {c.title}
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid lg:grid-cols-3 gap-5">
             <form onSubmit={handleAddNote} className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-              <div className="font-semibold text-sm text-slate-900">Upload Course Note / Protected PDF</div>
+              <div className="font-semibold text-sm text-slate-900">1. Add Course Note / Protected PDF</div>
               <input
                 type="text"
                 required
@@ -389,7 +490,7 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
             </form>
 
             <form onSubmit={handleAddLecture} className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-              <div className="font-semibold text-sm text-slate-900">Add Recorded Lecture</div>
+              <div className="font-semibold text-sm text-slate-900">2. Add Recorded Lecture</div>
               <input
                 type="text"
                 required
@@ -425,10 +526,83 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
                 Add Recorded Lecture
               </button>
             </form>
+
+            <form onSubmit={handleAddCourseLiveClass} className="rounded-xl bg-emerald-50/50 border border-emerald-200 p-4 space-y-2.5">
+              <div className="font-semibold text-sm text-slate-900 flex items-center gap-1.5">
+                <Video className="h-4 w-4 text-emerald-700" /> 3. Add Live Class &amp; Zoom Details
+              </div>
+              <input
+                type="text"
+                required
+                value={courseLiveForm.title}
+                onChange={(e) => setCourseLiveForm({ ...courseLiveForm, title: e.target.value })}
+                placeholder="Live Class Title"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="datetime-local"
+                  required
+                  value={courseLiveForm.scheduledAt}
+                  onChange={(e) => setCourseLiveForm({ ...courseLiveForm, scheduledAt: e.target.value })}
+                  className="px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-xs"
+                />
+                <input
+                  type="number"
+                  min={15}
+                  value={courseLiveForm.durationMinutes}
+                  onChange={(e) => setCourseLiveForm({ ...courseLiveForm, durationMinutes: Number(e.target.value) })}
+                  placeholder="Mins"
+                  className="px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-xs"
+                />
+              </div>
+              <input
+                type="url"
+                required
+                value={courseLiveForm.meetingLink}
+                onChange={(e) => setCourseLiveForm({ ...courseLiveForm, meetingLink: e.target.value })}
+                placeholder="Zoom Join URL (https://zoom.us/j/...)"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={courseLiveForm.meetingId}
+                  onChange={(e) => setCourseLiveForm({ ...courseLiveForm, meetingId: e.target.value })}
+                  placeholder="Meeting ID"
+                  className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs"
+                />
+                <input
+                  type="text"
+                  value={courseLiveForm.passcode}
+                  onChange={(e) => setCourseLiveForm({ ...courseLiveForm, passcode: e.target.value })}
+                  placeholder="Passcode"
+                  className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs"
+                />
+              </div>
+              <textarea
+                rows={2}
+                value={courseLiveForm.description}
+                onChange={(e) => setCourseLiveForm({ ...courseLiveForm, description: e.target.value })}
+                placeholder="Class topic / joining instructions..."
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs"
+              />
+              <label className="flex items-center gap-2 text-xs text-emerald-900 font-medium">
+                <input
+                  type="checkbox"
+                  checked={courseLiveForm.isFreeDemo}
+                  onChange={(e) => setCourseLiveForm({ ...courseLiveForm, isFreeDemo: e.target.checked })}
+                />
+                <span>Mark as Demo Class (available upon Admin demo approval)</span>
+              </label>
+              <button type="submit" className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
+                Add Live Class to Course
+              </button>
+            </form>
           </div>
 
-          {/* Existing Notes & Lectures */}
-          <div className="grid md:grid-cols-2 gap-6 pt-2">
+          {/* Existing Notes, Lectures & Course Live Classes */}
+          <div className="grid lg:grid-cols-3 gap-5 pt-2">
             <div className="space-y-2">
               <div className="text-xs font-bold uppercase text-slate-500">Existing Notes &amp; PDFs</div>
               {courseMaterials.notes.map((n) => (
@@ -471,6 +645,35 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
                     onClick={() => handleDeleteLecture(l._id)}
                     className="p-1.5 rounded bg-rose-50 text-rose-700"
                     title="Delete Lecture"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-xs font-bold uppercase text-slate-500">Existing Course Live Classes</div>
+              {courseMaterials.liveClasses.map((lc) => (
+                <div key={lc._id} className="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-900">
+                      {lc.title}{' '}
+                      {lc.isFreeDemo && (
+                        <span className="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px]">
+                          DEMO
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-slate-500">
+                      {new Date(lc.scheduledAt).toLocaleString()}
+                      {lc.meetingId ? ` • ID: ${lc.meetingId}` : ''}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => handleDeleteCourseLiveClass(lc._id)}
+                    className="p-1.5 rounded bg-rose-50 text-rose-700 shrink-0"
+                    title="Delete Live Class"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -569,6 +772,57 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
               </button>
             </div>
           </form>
+        </div>
+
+        {/* Student Demo Requests Queue */}
+        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-3">
+          <h2 className="font-display text-lg font-bold text-slate-900">
+            Student Demo Requests ({demoRequests.length})
+          </h2>
+          {demoRequests.length === 0 ? (
+            <p className="text-xs text-slate-500">No student demo requests submitted yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {demoRequests.map((dr) => (
+                <div key={dr._id} className="rounded-xl border border-slate-200 p-4 space-y-2.5 text-sm">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="font-semibold text-slate-900">
+                        {dr.student?.user?.name || 'Student'} ({dr.student?.user?.email}) &rarr;{' '}
+                        <span className="text-brand-700">{dr.course?.title}</span>
+                      </div>
+                      <div className="text-xs text-slate-500">
+                        Language: {dr.preferredLanguage} {dr.preferredSlot ? `• Slot: ${dr.preferredSlot}` : ''}
+                        {dr.note ? ` • "${dr.note}"` : ''}
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-slate-100 text-xs font-bold">{dr.status}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      defaultValue={dr.adminRemarks || ''}
+                      onChange={(e) => setDemoRemarksMap({ ...demoRemarksMap, [dr._id]: e.target.value })}
+                      placeholder="Optional remark for student..."
+                      className="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-slate-200 text-xs"
+                    />
+                    <button
+                      onClick={() => handleReviewDemoRequest(dr._id, 'Approved')}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Approve Demo
+                    </button>
+                    <button
+                      onClick={() => handleReviewDemoRequest(dr._id, 'Rejected')}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700"
+                    >
+                      <XCircle className="h-3.5 w-3.5" /> Reject
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-3">
