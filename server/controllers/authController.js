@@ -227,7 +227,7 @@ exports.registerClient = async (req, res) => {
 };
 
 exports.registerEmployee = async (req, res) => {
-  const { name, email, password, phone, department, designation, skills } = req.body;
+  const { name, email, password, phone, department, designation, experienceYears, skills } = req.body;
   const normalizedEmail = String(email || '').trim().toLowerCase();
 
   const existing = await User.findOne({ email: normalizedEmail });
@@ -249,6 +249,7 @@ exports.registerEmployee = async (req, res) => {
     employeeCode: generateCode('HI-EMP'),
     department: department || 'Engineering',
     designation: designation || 'Software Engineer',
+    experienceYears: experienceYears || '0-1 Years',
     skills: Array.isArray(skills)
       ? skills
       : String(skills || '')

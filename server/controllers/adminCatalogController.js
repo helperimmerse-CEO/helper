@@ -357,10 +357,22 @@ exports.listPortfolio = async (_req, res) => {
 };
 
 exports.createPortfolioProject = async (req, res) => {
+  const imageFile = req.files?.image?.[0] || req.file || null;
+  const pdfFile = req.files?.pdf?.[0] || null;
+
   let imageAsset = null;
-  if (req.file) {
-    imageAsset = await persistUploadedFile(req.file, {
+  if (imageFile) {
+    imageAsset = await persistUploadedFile(imageFile, {
       category: 'project_image',
+      visibility: 'public',
+      uploadedBy: req.user._id,
+    });
+  }
+
+  let pdfAsset = null;
+  if (pdfFile) {
+    pdfAsset = await persistUploadedFile(pdfFile, {
+      category: 'portfolio_pdf',
       visibility: 'public',
       uploadedBy: req.user._id,
     });
@@ -383,6 +395,8 @@ exports.createPortfolioProject = async (req, res) => {
           .filter(Boolean),
     imageFileId: imageAsset ? imageAsset._id : null,
     imageUrl: imageAsset ? `/api/files/public/${imageAsset._id}` : req.body.imageUrl || '',
+    caseStudyPdfFileId: pdfAsset ? pdfAsset._id : null,
+    caseStudyPdfName: pdfAsset ? pdfAsset.originalName : '',
     liveUrl: req.body.liveUrl || '',
     isPublished: req.body.isPublished !== 'false' && req.body.isPublished !== false,
   });

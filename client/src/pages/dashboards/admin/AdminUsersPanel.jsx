@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Search, UserPlus, KeyRound, Trash2, BookPlus, FolderPlus, CheckSquare } from 'lucide-react';
-import api from '../../../services/api';
+import { Search, UserPlus, KeyRound, Trash2, BookPlus, FolderPlus, CheckSquare, Upload, Download } from 'lucide-react';
+import api, { downloadProtectedFile } from '../../../services/api';
 import ProjectThread from '../../../components/ProjectThread';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
@@ -20,6 +20,7 @@ export default function AdminUsersPanel({ subSection, onRefreshOverview }) {
     phone: '',
     department: 'Engineering',
     designation: 'Software Engineer',
+    experienceYears: '0-1 Years',
     companyName: '',
   });
   const [resetTarget, setResetTarget] = useState(null);
@@ -39,6 +40,7 @@ export default function AdminUsersPanel({ subSection, onRefreshOverview }) {
     description: '',
     assignedEmployeeIds: [],
   });
+  const [projectFiles, setProjectFiles] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [newTask, setNewTask] = useState({
     employeeId: '',
@@ -165,9 +167,18 @@ export default function AdminUsersPanel({ subSection, onRefreshOverview }) {
   const handleCreateProject = async (e) => {
     e.preventDefault();
     try {
-      const res = await api.post('/admin/projects', newProject);
+      const fd = new FormData();
+      fd.append('title', newProject.title);
+      fd.append('clientId', newProject.clientId);
+      fd.append('serviceType', newProject.serviceType);
+      fd.append('description', newProject.description);
+      fd.append('assignedEmployeeIds', JSON.stringify(newProject.assignedEmployeeIds || []));
+      projectFiles.forEach((f) => fd.append('files', f));
+
+      const res = await api.post('/admin/projects', fd);
       addToast(res.data.message, 'success');
       setNewProject({ title: '', clientId: '', serviceType: 'Web Application Development', description: '', assignedEmployeeIds: [] });
+      setProjectFiles([]);
       loadData();
     } catch (err) {
       addToast(err.response?.data?.message || 'Failed to create project.', 'error');
@@ -262,6 +273,17 @@ export default function AdminUsersPanel({ subSection, onRefreshOverview }) {
                   placeholder="Designation"
                   className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
                 />
+                <select
+                  value={newUser.experienceYears}
+                  onChange={(e) => setNewUser({ ...newUser, experienceYears: e.target.value })}
+                  className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+                >
+                  <option value="0-1 Years">Exp: 0-1 Years (Fresher)</option>
+                  <option value="1-2 Years">Exp: 1-2 Years</option>
+                  <option value="2-4 Years">Exp: 2-4 Years</option>
+                  <option value="4-7 Years">Exp: 4-7 Years</option>
+                  <option value="7+ Years">Exp: 7+ Years (Senior)</option>
+                </select>
               </>
             )}
             {newUser.role === 'client' && (
@@ -508,23 +530,47 @@ export default function AdminUsersPanel({ subSection, onRefreshOverview }) {
               placeholder="Service Type"
               className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
             />
-            <select
-              multiple
-              value={newProject.assignedEmployeeIds}
-              onChange={(e) =>
-                setNewProject({
-                  ...newProject,
-                  assignedEmployeeIds: Array.from(e.target.selectedOptions, (opt) => opt.value),
-                })
-              }
-              className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs h-20"
-            >
-              {employees.map((emp) => (
-                <option key={emp._id} value={emp._id}>
-                  Assign: {emp.user?.name} ({emp.department})
-                </option>
-              ))}
-            </select>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
+              <div className="text-xs font-semibold text-slate-700">
+                Assign Team Employees (Optional — check to assign to this project)
+              </div>
+              {employees.length === 0 ? (
+                <p className="text-[11px] text-slate-500">
+                  No employees found yet. Create or register employee accounts first to assign them here.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-2 max-h-24 overflow-y-auto pt-0.5">
+                  {employees.map((emp) => {
+                    const checked = newProject.assignedEmployeeIds.includes(emp._id);
+                    return (
+                      <label
+                        key={emp._id}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs cursor-pointer transition ${
+                          checked
+                            ? 'bg-brand-50 border-brand-400 text-brand-800 font-semibold'
+                            : 'bg-white border-slate-200 text-slate-700'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            const next = e.target.checked
+                              ? [...newProject.assignedEmployeeIds, emp._id]
+                              : newProject.assignedEmployeeIds.filter((id) => id !== emp._id);
+                            setNewProject({ ...newProject, assignedEmployeeIds: next });
+                          }}
+                        />
+                        <span>
+                          {emp.user?.name} ({emp.department}
+                          {emp.experienceYears ? ` • ${emp.experienceYears}` : ''})
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
             <textarea
               rows={2}
               required
@@ -533,6 +579,21 @@ export default function AdminUsersPanel({ subSection, onRefreshOverview }) {
               placeholder="Project scope & deliverables..."
               className="sm:col-span-2 px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
             />
+            <label className="sm:col-span-2 flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs cursor-pointer hover:border-brand-400">
+              <span className="inline-flex items-center gap-2 text-slate-700">
+                <Upload className="h-4 w-4 text-brand-700" />
+                {projectFiles.length > 0
+                  ? `${projectFiles.length} file(s) selected: ${projectFiles.map((f) => f.name).join(', ')}`
+                  : 'Upload Project Files (Multiple PDFs, Docs, or Images allowed)'}
+              </span>
+              <input
+                type="file"
+                multiple
+                accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.webp"
+                className="hidden"
+                onChange={(e) => setProjectFiles(Array.from(e.target.files || []))}
+              />
+            </label>
             <div className="sm:col-span-2">
               <button type="submit" className="px-5 py-2 rounded-xl bg-brand-700 text-white text-sm font-semibold">
                 Create Project
@@ -581,6 +642,20 @@ export default function AdminUsersPanel({ subSection, onRefreshOverview }) {
                   <div className="text-xs text-slate-500">
                     Client: {p.client?.companyName || 'Internal'} &bull; {p.serviceType}
                   </div>
+                  {p.documentFileIds?.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {p.documentFileIds.map((doc) => (
+                        <button
+                          key={doc._id}
+                          type="button"
+                          onClick={() => downloadProtectedFile(doc._id, doc.originalName)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 border border-brand-200 text-brand-700 text-[11px] font-semibold hover:bg-brand-100"
+                        >
+                          <Download className="h-3 w-3" /> {doc.originalName}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <select

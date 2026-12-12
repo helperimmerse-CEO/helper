@@ -10,7 +10,7 @@ const { createUploader } = require('../middleware/upload');
 const router = express.Router();
 const materialUpload = createUploader({ allowedCategories: ['document', 'image'], maxSizeMB: 15 });
 const videoUpload = createUploader({ allowedCategories: ['video'], maxSizeMB: 25 });
-const imageUpload = createUploader({ allowedCategories: ['image'], maxSizeMB: 5 });
+const portfolioUpload = createUploader({ allowedCategories: ['image', 'document'], maxSizeMB: 15 });
 
 router.use(authenticate, authorize('admin', 'super_admin'));
 
@@ -49,7 +49,7 @@ router.patch('/enrollments/:id', asyncHandler(adminController.updateEnrollmentAc
 router.get('/clients', asyncHandler(adminController.listClients));
 router.patch('/clients/:id/assign-employee', asyncHandler(adminController.assignEmployeeToClient));
 router.get('/projects', asyncHandler(adminController.listProjects));
-router.post('/projects', asyncHandler(adminController.createProject));
+router.post('/projects', materialUpload.array('files', 10), asyncHandler(adminController.createProject));
 router.patch('/projects/:id', asyncHandler(adminController.updateProject));
 router.post(
   '/projects/:id/messages',
@@ -112,7 +112,14 @@ router.patch('/enquiries/:kind/:id', asyncHandler(adminCatalogController.updateE
 
 // Portfolio & Services
 router.get('/portfolio', asyncHandler(adminCatalogController.listPortfolio));
-router.post('/portfolio', imageUpload.single('image'), asyncHandler(adminCatalogController.createPortfolioProject));
+router.post(
+  '/portfolio',
+  portfolioUpload.fields([
+    { name: 'image', maxCount: 1 },
+    { name: 'pdf', maxCount: 1 },
+  ]),
+  asyncHandler(adminCatalogController.createPortfolioProject)
+);
 router.patch('/portfolio/:id', asyncHandler(adminCatalogController.updatePortfolioProject));
 router.delete('/portfolio/:id', asyncHandler(adminCatalogController.deletePortfolioProject));
 router.get('/services', asyncHandler(adminCatalogController.listServices));

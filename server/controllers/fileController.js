@@ -38,7 +38,8 @@ exports.servePublicAsset = async (req, res) => {
   if (!asset) {
     return res.status(404).json({ success: false, message: 'Public asset not found.' });
   }
-  return streamFileAsset(res, asset, true);
+  const inline = req.query.download !== 'true';
+  return streamFileAsset(res, asset, inline);
 };
 
 /**

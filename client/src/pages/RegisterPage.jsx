@@ -33,6 +33,7 @@ const employeeSchema = z.object({
   phone: z.string().optional(),
   department: z.string().optional(),
   designation: z.string().optional(),
+  experienceYears: z.string().optional(),
   skills: z.string().optional(),
 });
 
@@ -243,7 +244,21 @@ export default function RegisterPage() {
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
                 />
               </div>
-              <div className="sm:col-span-2">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Experience</label>
+                <select
+                  {...register('experienceYears')}
+                  defaultValue="0-1 Years"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
+                >
+                  <option value="0-1 Years">0-1 Years (Fresher)</option>
+                  <option value="1-2 Years">1-2 Years</option>
+                  <option value="2-4 Years">2-4 Years</option>
+                  <option value="4-7 Years">4-7 Years</option>
+                  <option value="7+ Years">7+ Years (Senior)</option>
+                </select>
+              </div>
+              <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">Skills (comma-separated)</label>
                 <input
                   type="text"

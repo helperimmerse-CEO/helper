@@ -22,7 +22,7 @@ const fileAssetSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      enum: ['avatar', 'resume', 'course_note', 'course_pdf', 'lecture_video', 'project_image', 'project_attachment', 'general'],
+      enum: ['avatar', 'resume', 'course_note', 'course_pdf', 'lecture_video', 'project_image', 'portfolio_pdf', 'project_attachment', 'general'],
       required: true,
     },
     visibility: {

@@ -29,6 +29,7 @@ exports.getDashboard = async (req, res) => {
       .sort({ createdAt: -1 }),
     Project.find({ client: client._id, isDeleted: false })
       .populate({ path: 'assignedEmployees', populate: { path: 'user', select: 'name email phone' } })
+      .populate('documentFileIds', 'originalName mimeType size')
       .sort({ createdAt: -1 }),
     TechnicalProblemRequest.find({ user: req.user._id, isDeleted: false }).sort({ createdAt: -1 }),
     Notification.find({

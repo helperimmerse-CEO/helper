@@ -14,6 +14,7 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
     location: 'Remote / India',
     employmentType: 'Full-Time',
     experienceLevel: '1-4 Years',
+    salaryRange: 'Competitive',
     description: '',
     skills: 'React, Node.js, ServiceNow',
   });
@@ -48,6 +49,7 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
     technologies: '',
   });
   const [projImage, setProjImage] = useState(null);
+  const [projPdf, setProjPdf] = useState(null);
 
   const [notifications, setNotifications] = useState([]);
   const [notifForm, setNotifForm] = useState({ title: '', message: '', targetAudience: 'all', type: 'announcement' });
@@ -103,7 +105,7 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
     try {
       await api.post('/admin/jobs', newJob);
       addToast('Job published!', 'success');
-      setNewJob({ title: '', department: 'Engineering', location: 'Remote / India', employmentType: 'Full-Time', experienceLevel: '1-4 Years', description: '', skills: '' });
+      setNewJob({ title: '', department: 'Engineering', location: 'Remote / India', employmentType: 'Full-Time', experienceLevel: '1-4 Years', salaryRange: 'Competitive', description: '', skills: '' });
       loadData();
     } catch (err) {
       addToast(err.response?.data?.message || 'Failed.', 'error');
@@ -168,10 +170,12 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
       const fd = new FormData();
       Object.entries(newProj).forEach(([k, v]) => fd.append(k, v));
       if (projImage) fd.append('image', projImage);
+      if (projPdf) fd.append('pdf', projPdf);
       await api.post('/admin/portfolio', fd);
       addToast('Portfolio project published!', 'success');
       setNewProj({ title: '', category: 'Enterprise Software', clientSector: 'Enterprise IT', duration: '8 Weeks', outcomeMetrics: '', summary: '', technologies: '' });
       setProjImage(null);
+      setProjPdf(null);
       loadData();
     } catch (err) {
       addToast(err.response?.data?.message || 'Failed.', 'error');
@@ -243,12 +247,42 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
               placeholder="Location"
               className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
             />
+            <select
+              value={newJob.experienceLevel}
+              onChange={(e) => setNewJob({ ...newJob, experienceLevel: e.target.value })}
+              className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+            >
+              <option value="Fresher / 0-1 Years">Experience: Fresher / 0-1 Years</option>
+              <option value="1-2 Years">Experience: 1-2 Years</option>
+              <option value="1-4 Years">Experience: 1-4 Years</option>
+              <option value="3-6 Years">Experience: 3-6 Years</option>
+              <option value="5+ Years">Experience: 5+ Years</option>
+              <option value="Any Experience">Experience: Any / Commission-Based</option>
+            </select>
+            <select
+              value={newJob.employmentType}
+              onChange={(e) => setNewJob({ ...newJob, employmentType: e.target.value })}
+              className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+            >
+              <option value="Full-Time">Full-Time</option>
+              <option value="Part-Time">Part-Time</option>
+              <option value="Internship">Internship</option>
+              <option value="Contract">Contract</option>
+              <option value="Commission-Based">Commission-Based</option>
+            </select>
+            <input
+              type="text"
+              value={newJob.salaryRange}
+              onChange={(e) => setNewJob({ ...newJob, salaryRange: e.target.value })}
+              placeholder="Compensation / Salary (e.g. 100% Commission-Based)"
+              className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+            />
             <input
               type="text"
               value={newJob.skills}
               onChange={(e) => setNewJob({ ...newJob, skills: e.target.value })}
               placeholder="Skills (comma-separated)"
-              className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+              className="sm:col-span-2 px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
             />
             <textarea
               rows={2}
@@ -273,7 +307,8 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
               <div>
                 <div className="font-semibold text-slate-900">{j.title}</div>
                 <div className="text-xs text-slate-500">
-                  {j.department} &bull; {j.location}
+                  {j.department} &bull; {j.location} &bull; Exp: {j.experienceLevel || '1-4 Years'} &bull;{' '}
+                  {j.employmentType} ({j.salaryRange})
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -608,10 +643,15 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
               placeholder="Case study summary..."
               className="sm:col-span-2 px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
             />
-            <label className="sm:col-span-2 flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-slate-300 text-xs cursor-pointer">
+            <label className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-slate-300 text-xs cursor-pointer">
               <Upload className="h-4 w-4 text-brand-700" />
               <span>{projImage ? projImage.name : 'Upload Project Image (optional)'}</span>
               <input type="file" accept="image/*" className="hidden" onChange={(e) => setProjImage(e.target.files?.[0] || null)} />
+            </label>
+            <label className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-brand-300 bg-brand-50/40 text-xs cursor-pointer">
+              <Upload className="h-4 w-4 text-brand-700" />
+              <span>{projPdf ? projPdf.name : 'Upload Portfolio Case Study PDF (public download on Home/Portfolio)'}</span>
+              <input type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => setProjPdf(e.target.files?.[0] || null)} />
             </label>
             <div className="sm:col-span-2">
               <button type="submit" className="px-5 py-2 rounded-xl bg-brand-700 text-white text-sm font-semibold">
@@ -629,6 +669,7 @@ export default function AdminOperationsPanel({ subSection, onRefreshOverview }) 
                 <div className="font-semibold text-slate-900">{p.title}</div>
                 <div className="text-xs text-slate-500">
                   {p.category} &bull; {p.clientSector}
+                  {p.caseStudyPdfName ? ` • PDF: ${p.caseStudyPdfName}` : ''}
                 </div>
               </div>
               <div className="flex items-center gap-2">

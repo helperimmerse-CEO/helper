@@ -34,6 +34,11 @@ const employeeSchema = new mongoose.Schema(
       trim: true,
       default: 'Software Engineer',
     },
+    experienceYears: {
+      type: String,
+      trim: true,
+      default: '0-1 Years',
+    },
     joiningDate: {
       type: Date,
       default: Date.now,

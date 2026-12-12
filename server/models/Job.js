@@ -25,7 +25,7 @@ const jobSchema = new mongoose.Schema(
     },
     employmentType: {
       type: String,
-      enum: ['Full-Time', 'Part-Time', 'Contract', 'Internship'],
+      enum: ['Full-Time', 'Part-Time', 'Contract', 'Internship', 'Commission-Based'],
       default: 'Full-Time',
     },
     experienceLevel: {

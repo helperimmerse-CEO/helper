@@ -17,6 +17,7 @@ const DemoRequest = require('../models/DemoRequest');
 const Notification = require('../models/Notification');
 const AdminSetting = require('../models/AdminSetting');
 const { generateCode, getPagination } = require('../utils/helpers');
+const { persistUploadedFile } = require('../middleware/upload');
 const { appendProjectConversationEntry } = require('../utils/projectMessages');
 const {
   sendEmployeeOnboardingEmail,
@@ -137,7 +138,7 @@ exports.listUsers = async (req, res) => {
 };
 
 exports.createUser = async (req, res) => {
-  const { name, email, password, role, phone, permissions, companyName, department, designation } = req.body;
+  const { name, email, password, role, phone, permissions, companyName, department, designation, experienceYears } = req.body;
   const normalizedEmail = String(email || '').trim().toLowerCase();
 
   // Only super_admin can create admin or super_admin accounts
@@ -177,6 +178,7 @@ exports.createUser = async (req, res) => {
       employeeCode: generateCode('HI-EMP'),
       department: department || 'Engineering',
       designation: designation || 'Software Engineer',
+      experienceYears: experienceYears || '0-1 Years',
     });
     await sendEmployeeOnboardingEmail({
       name: user.name,
@@ -344,22 +346,55 @@ exports.listProjects = async (_req, res) => {
   const projects = await Project.find({ isDeleted: false })
     .populate({ path: 'client', populate: { path: 'user', select: 'name email' } })
     .populate({ path: 'assignedEmployees', populate: { path: 'user', select: 'name email' } })
+    .populate('documentFileIds', 'originalName mimeType size')
     .sort({ createdAt: -1 });
   res.json({ success: true, projects });
 };
 
 exports.createProject = async (req, res) => {
+  let assignedEmployeeIds = [];
+  if (Array.isArray(req.body.assignedEmployeeIds)) {
+    assignedEmployeeIds = req.body.assignedEmployeeIds.filter(Boolean);
+  } else if (typeof req.body.assignedEmployeeIds === 'string' && req.body.assignedEmployeeIds.trim()) {
+    try {
+      const parsed = JSON.parse(req.body.assignedEmployeeIds);
+      if (Array.isArray(parsed)) assignedEmployeeIds = parsed.filter(Boolean);
+    } catch {
+      assignedEmployeeIds = req.body.assignedEmployeeIds
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+  }
+
   const project = await Project.create({
     title: req.body.title,
     projectCode: generateCode('HI-PRJ'),
     client: req.body.clientId || null,
-    assignedEmployees: req.body.assignedEmployeeIds || [],
+    assignedEmployees: assignedEmployeeIds,
     serviceType: req.body.serviceType || 'Web Application Development',
     description: req.body.description,
     requirementsSummary: req.body.requirementsSummary || '',
     status: req.body.status || 'Scoping',
     targetEndDate: req.body.targetEndDate || null,
   });
+
+  if (Array.isArray(req.files) && req.files.length > 0) {
+    const savedDocs = [];
+    for (const file of req.files) {
+      const asset = await persistUploadedFile(file, {
+        category: 'project_attachment',
+        visibility: 'project_participants',
+        project: project._id,
+        uploadedBy: req.user._id,
+      });
+      if (asset) savedDocs.push(asset._id);
+    }
+    if (savedDocs.length > 0) {
+      project.documentFileIds = savedDocs;
+      await project.save();
+    }
+  }
 
   res.status(201).json({ success: true, message: 'Project created.', project });
 };
@@ -471,6 +506,7 @@ exports.updateEmployee = async (req, res) => {
     {
       ...(req.body.department ? { department: req.body.department } : {}),
       ...(req.body.designation ? { designation: req.body.designation } : {}),
+      ...(req.body.experienceYears ? { experienceYears: req.body.experienceYears } : {}),
       ...(req.body.skills ? { skills: req.body.skills } : {}),
     },
     { new: true }

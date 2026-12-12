@@ -6,10 +6,11 @@ import {
   Bell,
   Building2,
   UserCheck,
+  Download,
 } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import ProjectThread from '../../components/ProjectThread';
-import api from '../../services/api';
+import api, { downloadProtectedFile } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 
 export default function ClientDashboard() {
@@ -186,6 +187,22 @@ export default function ClientDashboard() {
                 <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
                   <div className="h-full bg-brand-600 rounded-full" style={{ width: `${proj.progressPercent}%` }} />
                 </div>
+
+                {proj.documentFileIds?.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-slate-600">Project Documents:</span>
+                    {proj.documentFileIds.map((doc) => (
+                      <button
+                        key={doc._id}
+                        type="button"
+                        onClick={() => downloadProtectedFile(doc._id, doc.originalName)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold hover:bg-brand-100"
+                      >
+                        <Download className="h-3.5 w-3.5" /> {doc.originalName}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 <ProjectThread
                   project={proj}

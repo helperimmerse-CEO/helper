@@ -52,6 +52,15 @@ const portfolioProjectSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    caseStudyPdfFileId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'FileAsset',
+      default: null,
+    },
+    caseStudyPdfName: {
+      type: String,
+      default: '',
+    },
     liveUrl: {
       type: String,
       default: '',

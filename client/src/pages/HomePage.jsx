@@ -15,8 +15,9 @@ import {
   FileCheck2,
   Quote,
   Calendar,
+  Download,
 } from 'lucide-react';
-import api from '../services/api';
+import api, { getPublicFileUrl } from '../services/api';
 
 const FALLBACK_TESTIMONIALS = [
   {
@@ -229,6 +230,17 @@ export default function HomePage() {
                     <div className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
                       {proj.outcomeMetrics}
                     </div>
+                  )}
+                  {proj.caseStudyPdfFileId && (
+                    <a
+                      href={`${getPublicFileUrl(proj.caseStudyPdfFileId)}?download=true`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold hover:bg-brand-100 transition"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Download Case Study PDF
+                    </a>
                   )}
                 </div>
                 <div className="pt-4 mt-4 border-t border-slate-200 flex flex-wrap gap-1.5">

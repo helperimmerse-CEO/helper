@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Layers, CheckCircle2, ArrowRight, ExternalLink, Clock } from 'lucide-react';
+import { Layers, CheckCircle2, ArrowRight, ExternalLink, Clock, Download } from 'lucide-react';
 import api, { getPublicFileUrl } from '../services/api';
 
 export default function PortfolioPage() {
@@ -114,6 +114,17 @@ export default function PortfolioPage() {
                     <div className="text-xs text-slate-500 bg-slate-50 rounded-lg p-2.5 border border-slate-100">
                       <strong>Stack &amp; Architecture:</strong> {proj.architectureNotes}
                     </div>
+                  )}
+                  {proj.caseStudyPdfFileId && (
+                    <a
+                      href={`${getPublicFileUrl(proj.caseStudyPdfFileId)}?download=true`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold hover:bg-brand-100 transition"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Download Case Study PDF
+                    </a>
                   )}
                 </div>
               </div>
