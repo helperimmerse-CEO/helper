@@ -16,6 +16,7 @@ import {
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { SERVICENOW_ALL_MODULES, sortCoursesServiceNowFirst } from '../utils/catalogHelpers';
 
 export default function EducationPage() {
   const [courses, setCourses] = useState([]);
@@ -29,10 +30,11 @@ export default function EducationPage() {
     name: '',
     email: '',
     phone: '',
-    interestedProgram: 'ServiceNow ITSM & Developer Mastery',
+    interestedProgram: 'ServiceNow (All Modules — Custom Track)',
     currentBackground: '',
     message: '',
   });
+  const [selectedSnModules, setSelectedSnModules] = useState(['ITSM (Incident, Problem, Change, Request)']);
   const [submitting, setSubmitting] = useState(false);
 
   const { user, getDashboardPathForRole } = useAuth();
@@ -43,7 +45,7 @@ export default function EducationPage() {
     api
       .get('/public/courses', { params: { category: selectedCategory || undefined, search: search || undefined } })
       .then((res) => {
-        setCourses(res.data.courses || []);
+        setCourses(sortCoursesServiceNowFirst(res.data.courses || []));
         setCategories(res.data.categories || []);
       })
       .catch(() => {});
@@ -70,13 +72,21 @@ export default function EducationPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const { data } = await api.post('/public/enquiries/student', enquiryForm);
+      const moduleSuffix =
+        enquiryForm.interestedProgram.toLowerCase().includes('servicenow') && selectedSnModules.length
+          ? `\nSelected ServiceNow Modules: ${selectedSnModules.join(', ')}`
+          : '';
+      const payload = {
+        ...enquiryForm,
+        message: `${enquiryForm.message}${moduleSuffix}`,
+      };
+      const { data } = await api.post('/public/enquiries/student', payload);
       addToast(data.message || 'Student enquiry submitted!', 'success');
       setEnquiryForm({
         name: '',
         email: '',
         phone: '',
-        interestedProgram: 'ServiceNow ITSM & Developer Mastery',
+        interestedProgram: 'ServiceNow (All Modules — Custom Track)',
         currentBackground: '',
         message: '',
       });
@@ -87,21 +97,25 @@ export default function EducationPage() {
     }
   };
 
+  const toggleSnModule = (mod) => {
+    setSelectedSnModules((prev) => (prev.includes(mod) ? prev.filter((m) => m !== mod) : [...prev, mod]));
+  };
+
   return (
     <div className="bg-slate-50">
       <section className="bg-slate-950 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-900/70 border border-brand-500/40 text-sky-300 text-xs font-semibold">
-              <Sparkles className="h-3.5 w-3.5" /> ServiceNow ITSM • ITOM • Full-Stack MERN
+              <Sparkles className="h-3.5 w-3.5" /> #1 Flagship Focus: ServiceNow (All Modules) &bull; MERN &bull; AI &bull; Design
             </span>
             <h1 className="font-display text-4xl sm:text-5xl font-bold">
-              Courses, Learning Roadmaps, Live Zoom Classes &amp; PDF Notes
+              Courses, All ServiceNow Modules, Live Zoom Classes &amp; PDF Notes
             </h1>
             <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
-              Inspect every course roadmap before registering. Attend Free Demo Zoom sessions immediately after
-              signing up, or enroll in a paid cohort to unlock full Zoom links, recorded lectures, and downloadable PDF
-              study notes once Admin verifies your payment.
+              ServiceNow is our primary specialty — covering all modules from ITSM, ITOM, and CMDB to HAM, SAM, SPM,
+              CSM, HRSD, SecOps, and custom scoped apps. Choose the exact modules or track you want; after registration
+              or enquiry we share customized pricing and unlock access once payment is approved.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
@@ -225,12 +239,9 @@ export default function EducationPage() {
 
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
                   <div>
-                    <div className="text-[11px] text-slate-400 font-medium">Program Fee</div>
-                    <div className="font-display font-bold text-lg text-slate-900">
-                      {course.priceLabel ||
-                        (Number(course.price) > 0
-                          ? `${course.currency || 'INR'} ${Number(course.price).toLocaleString()}`
-                          : 'To Be Discussed')}
+                    <div className="text-[11px] text-slate-400 font-medium">Course Fee</div>
+                    <div className="font-display font-bold text-sm text-brand-700">
+                      Customized Pricing (Discuss Modules)
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -307,11 +318,37 @@ export default function EducationPage() {
 
       {/* Student Counselling Enquiry */}
       <section id="counselling" className="py-16 bg-white border-t border-slate-200">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* ServiceNow Complete All-Modules Spotlight + Student Program Enquiry */}
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="rounded-3xl bg-gradient-to-br from-slate-900 to-brand-950 text-white p-7 sm:p-9 space-y-4">
+            <span className="inline-block px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold uppercase tracking-wider">
+              #1 Primary Focus &bull; All ServiceNow Modules Supported
+            </span>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold">
+              Custom ServiceNow Training — Select Any Modules You Need
+            </h2>
+            <p className="text-sm text-slate-300 max-w-3xl leading-relaxed">
+              We do not limit you to just ITSM, ITOM, or CMDB. HelperImmerse trains across all ServiceNow enterprise
+              modules. Choose single or multiple modules below for your custom quote, Hindi or English batch preference,
+              and flexible daily Zoom slots.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {SERVICENOW_ALL_MODULES.map((mod) => (
+                <span
+                  key={mod}
+                  className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-medium text-sky-100"
+                >
+                  {mod}
+                </span>
+              ))}
+            </div>
+          </div>
+
           <div className="rounded-3xl bg-slate-50 border border-slate-200 p-8 sm:p-10">
-            <h2 className="font-display text-2xl font-bold text-slate-900">Student Program Enquiry</h2>
+            <h2 className="font-display text-2xl font-bold text-slate-900">Student Program Enquiry (Custom Pricing)</h2>
             <p className="text-sm text-slate-600 mt-1 mb-6">
-              Need help selecting a ServiceNow or MERN learning path? Submit an enquiry below.
+              Select ServiceNow modules or any course track below. Our team will connect with you to share customized
+              pricing and schedule your Hindi/English live Zoom batch.
             </p>
             <form onSubmit={handleEnquirySubmit} className="grid sm:grid-cols-2 gap-4">
               <input
@@ -342,16 +379,48 @@ export default function EducationPage() {
                 onChange={(e) => setEnquiryForm({ ...enquiryForm, interestedProgram: e.target.value })}
                 className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
               >
-                <option>ServiceNow ITSM &amp; Developer Mastery</option>
-                <option>ServiceNow ITOM, Discovery &amp; CMDB Specialist</option>
-                <option>Production MERN Stack Architect Bootcamp</option>
+                <option>ServiceNow (All Modules — Custom Track)</option>
+                {courses.map((c) => (
+                  <option key={c._id} value={c.title}>
+                    {c.title}
+                  </option>
+                ))}
+                <option>Paid Career &amp; Job Support</option>
               </select>
+
+              {enquiryForm.interestedProgram.toLowerCase().includes('servicenow') && (
+                <div className="sm:col-span-2 rounded-2xl bg-white border border-slate-200 p-4 space-y-2.5">
+                  <div className="text-xs font-bold text-slate-700">
+                    Choose ServiceNow Modules for Your Custom Course &amp; Fee Discussion:
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {SERVICENOW_ALL_MODULES.map((mod) => {
+                      const active = selectedSnModules.includes(mod);
+                      return (
+                        <button
+                          key={mod}
+                          type="button"
+                          onClick={() => toggleSnModule(mod)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                            active
+                              ? 'bg-brand-700 text-white border-brand-700'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          }`}
+                        >
+                          {mod}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               <textarea
                 rows={3}
                 required
                 value={enquiryForm.message}
                 onChange={(e) => setEnquiryForm({ ...enquiryForm, message: e.target.value })}
-                placeholder="Tell us about your background and career goals..."
+                placeholder="Tell us about your background, preferred language (Hindi/English), and career goals..."
                 className="sm:col-span-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
               />
               <div className="sm:col-span-2">

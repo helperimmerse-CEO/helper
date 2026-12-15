@@ -12,6 +12,8 @@ router.use(authenticate, authorize('employee'));
 router.get('/dashboard', asyncHandler(employeeController.getDashboard));
 router.put('/profile', asyncHandler(employeeController.updateProfile));
 router.patch('/tasks/:taskId', asyncHandler(employeeController.updateTask));
+router.get('/courses/:courseId/content', asyncHandler(employeeController.getAssignedCourseContent));
+router.post('/courses/:courseId/lectures/:lectureId/complete', asyncHandler(employeeController.markLectureComplete));
 router.post(
   '/projects/:projectId/messages',
   [body('message').trim().notEmpty().withMessage('Message is required.')],

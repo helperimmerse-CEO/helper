@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Briefcase, FileCheck2, Upload, Download, CheckCircle2 } from 'lucide-react';
+import { Briefcase, FileCheck2, Upload, Download, CheckCircle2, Sparkles } from 'lucide-react';
 import api, { downloadProtectedFile } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { PAID_CAREER_SUPPORT_OFFERINGS } from '../utils/catalogHelpers';
 
 export default function CareerHubTab() {
+  const { user } = useAuth();
   const [workspace, setWorkspace] = useState({ resumeChecks: [], jobApplications: [], openJobs: [] });
   const [loading, setLoading] = useState(true);
   const [resumeForm, setResumeForm] = useState({ targetRole: '', experienceSummary: '' });
@@ -11,6 +14,11 @@ export default function CareerHubTab() {
   const [applyJobId, setApplyJobId] = useState('');
   const [applyForm, setApplyForm] = useState({ experienceYears: '1-3 Years', portfolioUrl: '', coverLetter: '' });
   const [applyResume, setApplyResume] = useState(null);
+  const [paidSupportForm, setPaidSupportForm] = useState({
+    supportTopic: PAID_CAREER_SUPPORT_OFFERINGS[0],
+    details: '',
+  });
+  const [sendingSupport, setSendingSupport] = useState(false);
   const { addToast } = useToast();
 
   const loadWorkspace = useCallback(async () => {
@@ -65,21 +73,61 @@ export default function CareerHubTab() {
     }
   };
 
+  const handlePaidCareerSupportSubmit = async (e) => {
+    e.preventDefault();
+    setSendingSupport(true);
+    try {
+      const res = await api.post('/public/enquiries/career-support', {
+        name: user?.name || 'Portal User',
+        email: user?.email || '',
+        phone: user?.phone || '',
+        supportTopic: paidSupportForm.supportTopic,
+        details: paidSupportForm.details,
+      });
+      addToast(res.data.message || 'Paid Career & Job Support request submitted!', 'success');
+      setPaidSupportForm({ supportTopic: PAID_CAREER_SUPPORT_OFFERINGS[0], details: '' });
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Could not submit Career & Job Support request.', 'error');
+    } finally {
+      setSendingSupport(false);
+    }
+  };
+
   if (loading) {
     return <div className="p-6 text-sm text-slate-500">Loading Career &amp; Resume Hub...</div>;
   }
 
   return (
     <div className="space-y-6">
-      {/* Resume Check Request */}
+      {/* Free vs Paid Clarity Banner */}
+      <div className="rounded-2xl bg-slate-900 text-white p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="text-xs font-bold uppercase tracking-wider text-sky-400">
+            Career Services Transparency
+          </div>
+          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Applying to HelperImmerse open jobs and submitting your resume for review is{' '}
+            <strong className="text-emerald-300">FREE</strong>. Dedicated{' '}
+            <strong className="text-amber-300">Career &amp; Job Support</strong> for external companies is a{' '}
+            <strong className="text-amber-300">PAID</strong> customized service (honest support until you land a job if
+            you have technical skills — no fake placement guarantees).
+          </p>
+        </div>
+      </div>
+
+      {/* Resume Check Request (FREE) */}
       <div className="grid lg:grid-cols-12 gap-6">
         <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
-          <h2 className="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
-            <FileCheck2 className="h-5 w-5 text-brand-700" /> Submit Resume for Expert Check
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
+              <FileCheck2 className="h-5 w-5 text-brand-700" /> Submit Resume for Check
+            </h2>
+            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+              FREE
+            </span>
+          </div>
           <p className="text-xs text-slate-600">
-            Upload your CV/Resume (PDF or DOCX) and specify your target role. Our mentors will review it and post
-            feedback right here.
+            Upload your CV/Resume (PDF or DOCX) for a free initial review and mentor feedback right here.
           </p>
           <form onSubmit={handleResumeCheckSubmit} className="space-y-3">
             <input
@@ -244,6 +292,57 @@ export default function CareerHubTab() {
             ))
           )}
         </div>
+      </div>
+
+      {/* Paid Career & Job Support Section */}
+      <div className="rounded-2xl bg-white border border-amber-200 p-6 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-amber-600" /> Career &amp; Job Support (External Companies)
+          </h2>
+          <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+            PAID SERVICE &bull; CUSTOM PRICING
+          </span>
+        </div>
+        <p className="text-xs text-slate-600 leading-relaxed">
+          Need structured help landing roles in external companies? Request our paid support covering{' '}
+          <strong>
+            Resume Building &amp; Reviews, Interview Preparation, Mock Interviews, Job Application Guidance, Career
+            Roadmaps, and Job Opportunities &amp; Application Support
+          </strong>
+          . We work honestly with skilled learners until they land a job (without fake guarantees); if you want to build
+          skills first, enroll in a HelperImmerse course.
+        </p>
+        <form onSubmit={handlePaidCareerSupportSubmit} className="grid sm:grid-cols-3 gap-3">
+          <select
+            value={paidSupportForm.supportTopic}
+            onChange={(e) => setPaidSupportForm({ ...paidSupportForm, supportTopic: e.target.value })}
+            className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm"
+          >
+            {PAID_CAREER_SUPPORT_OFFERINGS.map((topic) => (
+              <option key={topic} value={topic}>
+                {topic}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            required
+            value={paidSupportForm.details}
+            onChange={(e) => setPaidSupportForm({ ...paidSupportForm, details: e.target.value })}
+            placeholder="Describe your target role, skills & support needed..."
+            className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm"
+          />
+          <div className="sm:col-span-3">
+            <button
+              type="submit"
+              disabled={sendingSupport}
+              className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold disabled:opacity-60"
+            >
+              {sendingSupport ? 'Submitting...' : 'Request Paid Career & Job Support'}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

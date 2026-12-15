@@ -103,7 +103,7 @@ export default function AdminDashboard() {
               { label: 'Total Employees', value: metrics.totalEmployees ?? 0 },
               { label: 'Total Courses', value: metrics.totalCourses ?? 0 },
               { label: 'Total Enrollments', value: metrics.totalEnrollments ?? 0 },
-              { label: 'Approved Revenue', value: `INR ${(metrics.totalRevenue ?? 0).toLocaleString()}` },
+              { label: 'Approved Payments', value: metrics.approvedPayments ?? 0 },
               { label: 'Pending Payments', value: metrics.pendingPayments ?? 0 },
               { label: 'Job Applications', value: metrics.jobApplications ?? 0 },
               { label: 'New Enquiries', value: metrics.newEnquiries ?? 0 },
@@ -119,7 +119,7 @@ export default function AdminDashboard() {
           <div className="grid lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
               <h2 className="font-display text-lg font-bold text-slate-900 mb-4">
-                Monthly Revenue &amp; Purchase Requests
+                Monthly Purchase Requests &amp; Approvals
               </h2>
               <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
@@ -127,14 +127,21 @@ export default function AdminDashboard() {
                     data={
                       analytics.chartTrend?.length
                         ? analytics.chartTrend
-                        : [{ label: 'Current', revenue: metrics.totalRevenue || 0, requests: metrics.pendingPayments || 0 }]
+                        : [
+                            {
+                              label: 'Current',
+                              approvedCount: metrics.approvedPayments || 0,
+                              requests: metrics.pendingPayments || 0,
+                            },
+                          ]
                     }
                   >
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis dataKey="label" tick={{ fontSize: 12 }} />
                     <YAxis tick={{ fontSize: 12 }} />
                     <Tooltip />
-                    <Bar dataKey="revenue" name="Approved Revenue (INR)" fill="#1d4ed8" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="requests" name="Purchase Requests" fill="#93c5fd" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="approvedCount" name="Approved Access" fill="#1d4ed8" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

@@ -16,6 +16,7 @@ const TechnicalProblemRequest = require('../models/TechnicalProblemRequest');
 const Student = require('../models/Student');
 const Client = require('../models/Client');
 const { persistUploadedFile } = require('../middleware/upload');
+const { sortCoursesServiceNowFirst } = require('../utils/helpers');
 const {
   sendJobApplicationConfirmationEmail,
   sendClientEnquiryConfirmationEmail,
@@ -25,11 +26,14 @@ const {
 } = require('../services/emailService');
 
 exports.getOverview = async (_req, res) => {
-  const [settings, services, courses, portfolio, liveClasses, jobs, openJobsCount, totalStudents, totalClients] =
+  const [settings, services, rawCourses, portfolio, liveClasses, jobs, openJobsCount, totalStudents, totalClients] =
     await Promise.all([
       AdminSetting.findOne({ key: 'site_settings' }),
       Service.find({ isActive: true, isDeleted: false }).sort({ orderIndex: 1 }).limit(6),
-      Course.find({ isPublished: true, isDeleted: false }).populate('category', 'name slug').sort({ createdAt: -1 }).limit(6),
+      Course.find({ isPublished: true, isDeleted: false })
+        .select('-price -priceLabel -currency')
+        .populate('category', 'name slug')
+        .sort({ createdAt: -1 }),
       PortfolioProject.find({ isPublished: true, isDeleted: false }).sort({ createdAt: -1 }).limit(6),
       LiveClass.find({ isDeleted: false, status: { $in: ['Scheduled', 'Live'] } })
         .select('title description instructorName platform isFreeDemo scheduledAt durationMinutes status course')
@@ -41,6 +45,8 @@ exports.getOverview = async (_req, res) => {
       Student.countDocuments({ isDeleted: false }),
       Client.countDocuments({ isDeleted: false }),
     ]);
+
+  const courses = sortCoursesServiceNowFirst(rawCourses).slice(0, 6);
 
   res.json({
     success: true,
@@ -62,7 +68,7 @@ exports.getOverview = async (_req, res) => {
 exports.getLiveClasses = async (_req, res) => {
   const liveClasses = await LiveClass.find({ isDeleted: false, status: { $in: ['Scheduled', 'Live'] } })
     .select('title description instructorName platform isFreeDemo scheduledAt durationMinutes status course')
-    .populate('course', 'title price currency')
+    .populate('course', 'title')
     .sort({ scheduledAt: 1 });
 
   res.json({
@@ -85,19 +91,19 @@ exports.getCourses = async (req, res) => {
     filter.title = { $regex: String(req.query.search).trim(), $options: 'i' };
   }
 
-  const [categories, courses] = await Promise.all([
+  const [categories, rawCourses] = await Promise.all([
     CourseCategory.find({ isActive: true, isDeleted: false }).sort({ name: 1 }),
-    Course.find(filter).populate('category', 'name slug').sort({ createdAt: -1 }),
+    Course.find(filter).select('-price -priceLabel -currency').populate('category', 'name slug').sort({ createdAt: -1 }),
   ]);
 
+  const courses = sortCoursesServiceNowFirst(rawCourses);
   res.json({ success: true, categories, courses });
 };
 
 exports.getCourseDetails = async (req, res) => {
-  const course = await Course.findOne({ _id: req.params.id, isPublished: true, isDeleted: false }).populate(
-    'category',
-    'name slug'
-  );
+  const course = await Course.findOne({ _id: req.params.id, isPublished: true, isDeleted: false })
+    .select('-price -priceLabel -currency')
+    .populate('category', 'name slug');
   if (!course) {
     return res.status(404).json({ success: false, message: 'Course not found.' });
   }
@@ -254,7 +260,8 @@ exports.submitCareerSupport = async (req, res) => {
     name: req.body.name,
     email: req.body.email,
     phone: req.body.phone || '',
-    supportTopic: req.body.supportTopic || 'ServiceNow Career Path',
+    supportTopic: req.body.supportTopic || 'Resume Building & Reviews',
+    serviceTier: 'Paid Career Support',
     details: req.body.details,
   });
 

@@ -11,6 +11,7 @@ const Notification = require('../models/Notification');
 const TechnicalProblemRequest = require('../models/TechnicalProblemRequest');
 const AdminSetting = require('../models/AdminSetting');
 const { persistUploadedFile } = require('../middleware/upload');
+const { sortCoursesServiceNowFirst } = require('../utils/helpers');
 const { sendCourseEnrollmentEmail, sendAdminNotificationEmail } = require('../services/emailService');
 
 async function getStudentProfile(userId) {
@@ -23,13 +24,13 @@ exports.getDashboard = async (req, res) => {
     return res.status(404).json({ success: false, message: 'Student profile not found.' });
   }
 
-  const [enrollments, payments, notifications, supportRequests, allCourses, settings, demoRequests] = await Promise.all([
+  const [enrollments, payments, notifications, supportRequests, rawCourses, settings, demoRequests] = await Promise.all([
     Enrollment.find({ student: student._id, isDeleted: false })
-      .populate({ path: 'course', populate: { path: 'category', select: 'name' } })
+      .populate({ path: 'course', select: '-price -priceLabel -currency', populate: { path: 'category', select: 'name' } })
       .populate('payment')
       .sort({ createdAt: -1 }),
     Payment.find({ student: student._id, isDeleted: false })
-      .populate('course', 'title price priceLabel currency')
+      .populate('course', 'title')
       .sort({ createdAt: -1 }),
     Notification.find({
       isDeleted: false,
@@ -42,12 +43,17 @@ exports.getDashboard = async (req, res) => {
       .sort({ createdAt: -1 })
       .limit(20),
     TechnicalProblemRequest.find({ user: req.user._id, isDeleted: false }).sort({ createdAt: -1 }),
-    Course.find({ isPublished: true, isDeleted: false }).populate('category', 'name').sort({ createdAt: -1 }),
+    Course.find({ isPublished: true, isDeleted: false })
+      .select('-price -priceLabel -currency')
+      .populate('category', 'name')
+      .sort({ createdAt: -1 }),
     AdminSetting.findOne({ key: 'site_settings' }),
     DemoRequest.find({ student: student._id, isDeleted: false })
-      .populate('course', 'title price priceLabel currency')
+      .populate('course', 'title')
       .sort({ createdAt: -1 }),
   ]);
+
+  const allCourses = sortCoursesServiceNowFirst(rawCourses);
 
   const activeCourseIds = enrollments
     .filter((e) => ['active', 'completed'].includes(e.accessStatus))
@@ -66,7 +72,7 @@ exports.getDashboard = async (req, res) => {
     isDeleted: false,
     status: { $ne: 'Cancelled' },
   })
-    .populate('course', 'title price priceLabel currency')
+    .populate('course', 'title')
     .sort({ scheduledAt: 1 });
 
   // Student dashboard only exposes live classes/demos relevant to enrolled courses
@@ -187,7 +193,7 @@ exports.createPurchaseRequest = async (req, res) => {
     return res.status(404).json({ success: false, message: 'Student profile not found.' });
   }
 
-  const { courseId, paymentMethod, transactionReference, studentNote } = req.body;
+  const { courseId, paymentMethod, transactionReference, studentNote, amount, selectedModules } = req.body;
   const course = await Course.findOne({ _id: courseId, isPublished: true, isDeleted: false });
   if (!course) {
     return res.status(404).json({ success: false, message: 'Selected course not found.' });
@@ -218,12 +224,19 @@ exports.createPurchaseRequest = async (req, res) => {
     });
   }
 
+  const numericAmount = Number(amount);
+  const safeAmount = Number.isFinite(numericAmount) && numericAmount >= 0 ? numericAmount : 0;
+  const moduleList = Array.isArray(selectedModules)
+    ? selectedModules.map((m) => String(m).trim()).filter(Boolean)
+    : [];
+
   const payment = await Payment.create({
     student: student._id,
     user: req.user._id,
     course: course._id,
-    amount: course.price,
-    currency: course.currency || 'INR',
+    amount: safeAmount,
+    selectedModules: moduleList,
+    currency: 'INR',
     paymentMethod: paymentMethod || 'UPI',
     transactionReference,
     studentNote: studentNote || '',
@@ -264,7 +277,7 @@ exports.createPurchaseRequest = async (req, res) => {
   await sendAdminNotificationEmail({
     subject: `New Payment Verification Request: ${course.title}`,
     heading: 'Manual Payment Verification Required',
-    detailsHtml: `<p><strong>Student:</strong> ${req.user.name} (${req.user.email})</p><p><strong>Course:</strong> ${course.title}</p><p><strong>Amount:</strong> ${payment.currency} ${payment.amount}</p><p><strong>Reference:</strong> ${payment.transactionReference}</p>`,
+    detailsHtml: `<p><strong>Student:</strong> ${req.user.name} (${req.user.email})</p><p><strong>Course:</strong> ${course.title}</p>${payment.selectedModules?.length ? `<p><strong>Modules Selected:</strong> ${payment.selectedModules.join(', ')}</p>` : ''}<p><strong>Amount:</strong> ${payment.amount > 0 ? `${payment.currency} ${payment.amount}` : 'Custom Quoted Fee'}</p><p><strong>Reference:</strong> ${payment.transactionReference}</p>`,
   });
 
   res.status(201).json({

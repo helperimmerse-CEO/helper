@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Briefcase, MapPin, Clock, Upload, CheckCircle2, HelpCircle, FileUp } from 'lucide-react';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
+import { PAID_CAREER_SUPPORT_OFFERINGS } from '../utils/catalogHelpers';
 
 export default function CareersPage() {
   const [jobs, setJobs] = useState([]);
@@ -28,7 +29,7 @@ export default function CareersPage() {
     name: '',
     email: '',
     phone: '',
-    supportTopic: 'ServiceNow Career Path',
+    supportTopic: PAID_CAREER_SUPPORT_OFFERINGS[0],
     details: '',
   });
   const [submitting, setSubmitting] = useState(false);
@@ -85,8 +86,8 @@ export default function CareersPage() {
     setSubmitting(true);
     try {
       const { data } = await api.post('/public/enquiries/career-support', supportForm);
-      addToast(data.message || 'Career support request logged!', 'success');
-      setSupportForm({ name: '', email: '', phone: '', supportTopic: 'ServiceNow Career Path', details: '' });
+      addToast(data.message || 'Paid Career & Job Support request logged!', 'success');
+      setSupportForm({ name: '', email: '', phone: '', supportTopic: PAID_CAREER_SUPPORT_OFFERINGS[0], details: '' });
     } catch (err) {
       addToast(err.response?.data?.message || 'Request failed.', 'error');
     } finally {
@@ -97,15 +98,18 @@ export default function CareersPage() {
   return (
     <div className="bg-slate-50">
       <section className="bg-slate-950 text-white py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl">
-          <span className="text-xs font-bold uppercase tracking-widest text-sky-400">Careers at HelperImmerse</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+          <span className="text-xs font-bold uppercase tracking-widest text-sky-400">
+            Careers &amp; Career Support at HelperImmerse
+          </span>
           <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2">
-            Build Enterprise Systems &amp; Mentor Future Engineers
+            Open Positions, Free Resume Check &amp; Paid Career &amp; Job Support
           </h1>
           <p className="text-slate-300 mt-4 text-base sm:text-lg leading-relaxed">
-            Explore open engineering and technical trainer roles, submit your resume to our talent pool, or request
-            one-on-one career mentorship. Note: Employee dashboard accounts are provisioned through our formal onboarding
-            process.
+            Applying to HelperImmerse open jobs and submitting your resume for an initial check are completely{' '}
+            <strong className="text-emerald-300">FREE</strong>. Need dedicated end-to-end preparation and external job
+            application help? Explore our <strong className="text-amber-300">Paid Career &amp; Job Support</strong>{' '}
+            program (customized fee discussed directly).
           </p>
         </div>
       </section>
@@ -114,9 +118,9 @@ export default function CareersPage() {
         {/* Section Switcher */}
         <div className="flex flex-wrap gap-2">
           {[
-            { id: 'jobs', label: 'Open Positions', icon: Briefcase },
-            { id: 'resume', label: 'Submit Resume', icon: FileUp },
-            { id: 'support', label: 'Career Support', icon: HelpCircle },
+            { id: 'jobs', label: 'Open Positions (Free Apply)', icon: Briefcase },
+            { id: 'resume', label: 'Submit Resume for Review (Free)', icon: FileUp },
+            { id: 'support', label: 'Career & Job Support (Paid)', icon: HelpCircle },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -183,9 +187,23 @@ export default function CareersPage() {
 
         {activeSection === 'resume' && (
           <div className="max-w-3xl rounded-2xl bg-white border border-slate-200 p-8 shadow-sm">
-            <h2 className="font-display text-2xl font-bold text-slate-900">Submit Your Resume</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <h2 className="font-display text-2xl font-bold text-slate-900">Submit Your Resume (Free Check)</h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                FREE RESUME REVIEW
+              </span>
+            </div>
             <p className="text-sm text-slate-600 mt-1 mb-6">
-              Upload your CV/resume (PDF/DOCX) for upcoming engineering, ServiceNow, or training opportunities.
+              Applying to open jobs at HelperImmerse and requesting a resume review is <strong>free</strong>. For
+              full paid resume rebuilding, mock interviews &amp; external job application support, use the{' '}
+              <button
+                type="button"
+                onClick={() => setActiveSection('support')}
+                className="text-brand-700 font-semibold underline"
+              >
+                Career &amp; Job Support (Paid)
+              </button>{' '}
+              tab.
             </p>
             <form onSubmit={handleResumePoolSubmit} className="grid sm:grid-cols-2 gap-4">
               <input
@@ -254,11 +272,42 @@ export default function CareersPage() {
         )}
 
         {activeSection === 'support' && (
-          <div className="max-w-3xl rounded-2xl bg-white border border-slate-200 p-8 shadow-sm">
-            <h2 className="font-display text-2xl font-bold text-slate-900">Career Support &amp; Mentorship</h2>
-            <p className="text-sm text-slate-600 mt-1 mb-6">
-              Request resume reviews, mock ServiceNow/MERN interviews, or personalized career transition advice.
-            </p>
+          <div className="max-w-4xl rounded-2xl bg-white border border-slate-200 p-8 shadow-sm space-y-6">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-2xl font-bold text-slate-900">
+                  Paid Career &amp; Job Support Program
+                </h2>
+                <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+                  PAID SERVICE &bull; CUSTOM FEE
+                </span>
+              </div>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Applying for jobs at HelperImmerse and sharing your resume for review is <strong>free</strong>. However,
+                dedicated Career &amp; Job Support for external companies is a <strong>paid customized service</strong>{' '}
+                (pricing is discussed after reviewing your background and goals).
+              </p>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
+                {PAID_CAREER_SUPPORT_OFFERINGS.map((item) => (
+                  <div
+                    key={item}
+                    className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs font-semibold text-slate-800 flex items-center gap-2"
+                  >
+                    <CheckCircle2 className="h-4 w-4 text-brand-700 shrink-0" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-950 leading-relaxed">
+                <strong>Important Transparency Policy:</strong> We do <strong>not</strong> make fake promises or
+                offer guaranteed job placement. If you already possess core technical skills, we work closely with you
+                across resume building, mock interviews, and job application support until you land a role. If you need
+                stronger technical depth first, you can enroll in our ServiceNow or technical training courses.
+              </div>
+            </div>
+
             <form onSubmit={handleCareerSupportSubmit} className="grid sm:grid-cols-2 gap-4">
               <input
                 type="text"
@@ -288,18 +337,18 @@ export default function CareersPage() {
                 onChange={(e) => setSupportForm({ ...supportForm, supportTopic: e.target.value })}
                 className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
               >
-                <option>ServiceNow Career Path</option>
-                <option>Resume Review</option>
-                <option>Mock Interview</option>
-                <option>Placement Guidance</option>
-                <option>Other</option>
+                {PAID_CAREER_SUPPORT_OFFERINGS.map((topic) => (
+                  <option key={topic} value={topic}>
+                    {topic}
+                  </option>
+                ))}
               </select>
               <textarea
                 rows={4}
                 required
                 value={supportForm.details}
                 onChange={(e) => setSupportForm({ ...supportForm, details: e.target.value })}
-                placeholder="Describe what guidance or support you are looking for..."
+                placeholder="Share your target roles, current skills, and which paid Career & Job Support services you want..."
                 className="sm:col-span-2 px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
               />
               <div className="sm:col-span-2">
@@ -308,7 +357,7 @@ export default function CareersPage() {
                   disabled={submitting}
                   className="px-6 py-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm"
                 >
-                  {submitting ? 'Sending...' : 'Request Career Support'}
+                  {submitting ? 'Sending...' : 'Request Paid Career & Job Support'}
                 </button>
               </div>
             </form>
@@ -325,7 +374,7 @@ export default function CareersPage() {
                 <div className="text-xs font-semibold text-brand-700 uppercase">{selectedJob.department}</div>
                 <h3 className="font-display text-2xl font-bold text-slate-900">{selectedJob.title}</h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  {selectedJob.location} &bull; {selectedJob.employmentType} &bull; {selectedJob.salaryRange}
+                  {selectedJob.location} &bull; {selectedJob.employmentType} &bull; {selectedJob.experienceLevel}
                 </p>
               </div>
               <button

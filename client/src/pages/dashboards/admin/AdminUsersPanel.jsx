@@ -29,6 +29,7 @@ export default function AdminUsersPanel({ subSection, onRefreshOverview }) {
   const [students, setStudents] = useState([]);
   const [courses, setCourses] = useState([]);
   const [assignCourseForm, setAssignCourseForm] = useState({ studentId: '', courseId: '', accessStatus: 'active' });
+  const [assignEmpCourseForm, setAssignEmpCourseForm] = useState({ employeeId: '', courseId: '', accessStatus: 'active' });
 
   const [clients, setClients] = useState([]);
   const [employees, setEmployees] = useState([]);
@@ -69,14 +70,16 @@ export default function AdminUsersPanel({ subSection, onRefreshOverview }) {
         setEmployees(emRes.data.employees || []);
         setProjects(prRes.data.projects || []);
       } else if (subSection === 'employees') {
-        const [emRes, prRes, tRes] = await Promise.all([
+        const [emRes, prRes, tRes, cRes] = await Promise.all([
           api.get('/admin/employees'),
           api.get('/admin/projects'),
           api.get('/admin/tasks'),
+          api.get('/admin/courses'),
         ]);
         setEmployees(emRes.data.employees || []);
         setProjects(prRes.data.projects || []);
         setTasks(tRes.data.tasks || []);
+        setCourses(cRes.data.courses || []);
       }
     } catch (err) {
       addToast(err.response?.data?.message || 'Failed to load management data.', 'error');
@@ -141,6 +144,18 @@ export default function AdminUsersPanel({ subSection, onRefreshOverview }) {
       loadData();
     } catch (err) {
       addToast(err.response?.data?.message || 'Course assignment failed.', 'error');
+    }
+  };
+
+  const handleAssignEmployeeCourse = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await api.post('/admin/employees/assign-course', assignEmpCourseForm);
+      addToast(res.data.message, 'success');
+      setAssignEmpCourseForm({ employeeId: '', courseId: '', accessStatus: 'active' });
+      loadData();
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Employee course assignment failed.', 'error');
     }
   };
 
@@ -697,6 +712,86 @@ export default function AdminUsersPanel({ subSection, onRefreshOverview }) {
 
   return (
     <div className="space-y-6">
+      {/* Free Course Assignment for Employees */}
+      <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+        <div>
+          <h2 className="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
+            <BookPlus className="h-5 w-5 text-brand-700" /> Assign Course to Employee (Free Access)
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Employees can access courses, notes, recorded lectures, and live classes for free ONLY when explicitly
+            assigned below. Unassigned courses stay locked.
+          </p>
+        </div>
+        <form onSubmit={handleAssignEmployeeCourse} className="grid sm:grid-cols-3 gap-3">
+          <select
+            required
+            value={assignEmpCourseForm.employeeId}
+            onChange={(e) => setAssignEmpCourseForm({ ...assignEmpCourseForm, employeeId: e.target.value })}
+            className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+          >
+            <option value="">Select Employee...</option>
+            {employees.map((emp) => (
+              <option key={emp._id} value={emp._id}>
+                {emp.user?.name} ({emp.department})
+              </option>
+            ))}
+          </select>
+          <select
+            required
+            value={assignEmpCourseForm.courseId}
+            onChange={(e) => setAssignEmpCourseForm({ ...assignEmpCourseForm, courseId: e.target.value })}
+            className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+          >
+            <option value="">Select Course...</option>
+            {courses.map((c) => (
+              <option key={c._id} value={c._id}>
+                {c.title}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className="px-5 py-2 rounded-xl bg-brand-700 text-white text-sm font-semibold">
+            Grant Free Employee Access
+          </button>
+        </form>
+
+        {employees.some((emp) => emp.enrollments?.length > 0) && (
+          <div className="space-y-2 pt-2 border-t border-slate-100">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Current Employee Course Access
+            </div>
+            {employees
+              .filter((emp) => emp.enrollments?.length > 0)
+              .map((emp) => (
+                <div key={emp._id} className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                  <div className="text-xs font-semibold text-slate-900">
+                    {emp.user?.name} <span className="text-slate-500">({emp.department})</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {emp.enrollments.map((enr) => (
+                      <div
+                        key={enr._id}
+                        className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs"
+                      >
+                        <span className="font-medium">{enr.course?.title}</span>
+                        <select
+                          value={enr.accessStatus}
+                          onChange={(e) => handleUpdateEnrollmentAccess(enr._id, e.target.value)}
+                          className="bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 text-[11px] font-semibold"
+                        >
+                          <option value="active">Active (Free)</option>
+                          <option value="revoked">Revoked</option>
+                          <option value="completed">Completed</option>
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+          </div>
+        )}
+      </div>
+
       <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
         <h2 className="font-display text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
           <CheckSquare className="h-5 w-5 text-brand-700" /> Assign Task to Employee

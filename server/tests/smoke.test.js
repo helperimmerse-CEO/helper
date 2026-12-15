@@ -8,6 +8,9 @@ const app = require('../app');
 const { getAllowedOrigins } = require('../config/cors');
 const connectDB = require('../config/db');
 const { sendEmailSafe } = require('../services/emailService');
+const { sortCoursesServiceNowFirst, SERVICENOW_ALL_MODULES } = require('../utils/helpers');
+const Enrollment = require('../models/Enrollment');
+const mongoose = require('mongoose');
 
 function request(server, method, path, headers = {}, body = null) {
   return new Promise((resolve, reject) => {
@@ -97,6 +100,28 @@ async function runTests() {
     const studentDash = await request(server, 'GET', '/api/student/dashboard');
     assert([401, 503].includes(studentDash.status), `Expected 401 or 503, got ${studentDash.status}`);
     assert.strictEqual(studentDash.body.success, false);
+
+    const empCourseContent = await request(server, 'GET', `/api/employee/courses/${new mongoose.Types.ObjectId()}/content`);
+    assert([401, 503].includes(empCourseContent.status), `Expected 401 or 503, got ${empCourseContent.status}`);
+    assert.strictEqual(empCourseContent.body.success, false);
+
+    // 5. Verify ServiceNow #1 course prioritization & All-Modules coverage
+    assert(SERVICENOW_ALL_MODULES.length >= 10, 'ServiceNow module catalog must cover all major modules beyond ITSM/ITOM/CMDB');
+    const sorted = sortCoursesServiceNowFirst([
+      { title: 'Full-Stack MERN Development' },
+      { title: 'Graphic Designing & Branding' },
+      { title: 'ServiceNow All Modules Mastery' },
+    ]);
+    assert.strictEqual(sorted[0].title, 'ServiceNow All Modules Mastery', 'ServiceNow course must sort #1 first');
+
+    // 6. Verify Enrollment schema accepts employee free course assignments (student null)
+    const empEnrollment = new Enrollment({
+      employee: new mongoose.Types.ObjectId(),
+      course: new mongoose.Types.ObjectId(),
+      isFreeEmployeeAccess: true,
+      accessStatus: 'active',
+    });
+    await empEnrollment.validate();
 
     console.log('ALL BACKEND SMOKE TESTS PASSED!');
   } finally {

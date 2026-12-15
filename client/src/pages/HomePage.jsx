@@ -168,12 +168,12 @@ export default function HomePage() {
                   </div>
                   <div className="flex-1">
                     <div className="font-display font-bold text-base text-white flex items-center justify-between">
-                      <span>Job Helping, Employees &amp; Resume Check</span>
+                      <span>Career, Jobs &amp; Paid Job Support</span>
                       <ArrowRight className="h-4 w-4 text-emerald-300 group-hover:translate-x-1 transition" />
                     </div>
                     <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                      Apply to tech openings, register as a Visitor or Employee, and submit your resume for expert
-                      review after login.
+                      Apply to open jobs and request a resume check for free — or book Paid Career &amp; Job Support
+                      (resume building, mock interviews, career roadmaps &amp; external job application support).
                     </p>
                   </div>
                 </div>
@@ -371,16 +371,13 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-slate-200 flex items-center justify-between">
-                  <div className="font-display font-bold text-lg text-slate-900">
-                    {course.priceLabel ||
-                      (Number(course.price) > 0
-                        ? `${course.currency || 'INR'} ${Number(course.price).toLocaleString()}`
-                        : 'To Be Discussed')}
+                <div className="pt-4 mt-4 border-t border-slate-200 flex items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-brand-700">
+                    Custom Fee &bull; Connect for Modules &amp; Batch Quote
                   </div>
                   <Link
                     to="/education"
-                    className="px-4 py-2 rounded-lg bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800 transition"
+                    className="px-4 py-2 rounded-lg bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800 transition shrink-0"
                   >
                     View Roadmap &amp; Enroll
                   </Link>

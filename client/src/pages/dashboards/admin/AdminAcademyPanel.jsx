@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { BookOpen, Video, CreditCard, Upload, CheckCircle2, XCircle, Plus, Trash2, Download } from 'lucide-react';
 import api, { downloadProtectedFile } from '../../../services/api';
 import { useToast } from '../../../context/ToastContext';
+import { sortCoursesServiceNowFirst } from '../../../utils/catalogHelpers';
 
 export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
   const { addToast } = useToast();
@@ -14,8 +15,6 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
     categoryId: '',
     shortDescription: '',
     description: '',
-    price: 0,
-    priceLabel: '',
     duration: '8 Weeks',
     level: 'All Levels',
     syllabus: '',
@@ -356,28 +355,15 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
                 ))}
               </select>
               <input
-                type="number"
-                required
-                min={0}
-                value={newCourse.price}
-                onChange={(e) => setNewCourse({ ...newCourse, price: Number(e.target.value) })}
-                placeholder="Price (INR, 0 if TBD)"
-                className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
-              />
-              <input
-                type="text"
-                value={newCourse.priceLabel}
-                onChange={(e) => setNewCourse({ ...newCourse, priceLabel: e.target.value })}
-                placeholder="Optional Price Label (e.g. To Be Discussed)"
-                className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
-              />
-              <input
                 type="text"
                 value={newCourse.duration}
                 onChange={(e) => setNewCourse({ ...newCourse, duration: e.target.value })}
-                placeholder="Duration (e.g. 8 Weeks)"
+                placeholder="Duration (e.g. 8 Weeks / Custom Modules)"
                 className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
               />
+              <div className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center">
+                Pricing Model: <strong className="ml-1 text-slate-800">Customized (No public fixed price)</strong>
+              </div>
               <textarea
                 rows={2}
                 required
@@ -405,12 +391,12 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
         {/* Courses List */}
         <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-3">
           <h2 className="font-display text-lg font-bold text-slate-900">Published Courses ({courses.length})</h2>
-          {courses.map((c) => (
+          {sortCoursesServiceNowFirst(courses).map((c) => (
             <div key={c._id} className="rounded-xl border border-slate-200 p-3.5 flex justify-between items-center text-sm">
               <div>
                 <div className="font-semibold text-slate-900">{c.title}</div>
                 <div className="text-xs text-slate-500">
-                  {c.category?.name} &bull; {c.currency || 'INR'} {c.price} &bull; {c.duration}
+                  {c.category?.name} &bull; Custom Quoted Fee &bull; {c.duration}
                 </div>
               </div>
               <button
@@ -895,12 +881,15 @@ export default function AdminAcademyPanel({ subSection, onRefreshOverview }) {
                     {p.student?.user?.name} ({p.student?.user?.email})
                   </div>
                   <div className="text-xs text-slate-600">
-                    Course: <strong>{p.course?.title}</strong> &bull; Amount:{' '}
-                    <strong>
-                      {p.currency} {p.amount}
-                    </strong>{' '}
+                    Course: <strong>{p.course?.title}</strong> &bull; Fee:{' '}
+                    <strong>{Number(p.amount) > 0 ? `${p.currency} ${p.amount}` : 'Custom Quoted Fee'}</strong>{' '}
                     &bull; Ref: <strong>{p.transactionReference}</strong> ({p.paymentMethod})
                   </div>
+                  {p.selectedModules?.length > 0 && (
+                    <div className="text-xs text-brand-700 mt-1">
+                      <strong>Selected Modules:</strong> {p.selectedModules.join(', ')}
+                    </div>
+                  )}
                   {p.studentNote && <div className="text-xs text-slate-500 mt-1">Student Note: {p.studentNote}</div>}
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-slate-100 text-xs font-bold">{p.status}</span>

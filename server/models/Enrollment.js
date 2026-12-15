@@ -5,12 +5,21 @@ const enrollmentSchema = new mongoose.Schema(
     student: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Student',
-      required: true,
+      default: null,
+    },
+    employee: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Employee',
+      default: null,
     },
     course: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Course',
       required: true,
+    },
+    isFreeEmployeeAccess: {
+      type: Boolean,
+      default: false,
     },
     payment: {
       type: mongoose.Schema.Types.ObjectId,
@@ -64,7 +73,14 @@ const enrollmentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-enrollmentSchema.index({ student: 1, course: 1 }, { unique: true });
+enrollmentSchema.index(
+  { student: 1, course: 1 },
+  { unique: true, partialFilterExpression: { student: { $type: 'objectId' } } }
+);
+enrollmentSchema.index(
+  { employee: 1, course: 1 },
+  { unique: true, partialFilterExpression: { employee: { $type: 'objectId' } } }
+);
 enrollmentSchema.index({ accessStatus: 1 });
 
 module.exports = mongoose.model('Enrollment', enrollmentSchema);

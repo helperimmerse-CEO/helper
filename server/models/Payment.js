@@ -19,8 +19,12 @@ const paymentSchema = new mongoose.Schema(
     },
     amount: {
       type: Number,
-      required: true,
+      default: 0,
       min: 0,
+    },
+    selectedModules: {
+      type: [String],
+      default: [],
     },
     currency: {
       type: String,

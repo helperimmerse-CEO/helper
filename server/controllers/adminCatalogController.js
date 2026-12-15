@@ -15,7 +15,7 @@ const TechnicalProblemRequest = require('../models/TechnicalProblemRequest');
 const PortfolioProject = require('../models/PortfolioProject');
 const Service = require('../models/Service');
 const { persistUploadedFile } = require('../middleware/upload');
-const { slugify } = require('../utils/helpers');
+const { slugify, sortCoursesServiceNowFirst } = require('../utils/helpers');
 const { sendLiveClassNotificationEmail } = require('../services/emailService');
 
 // ---------------- COURSE CATEGORIES & COURSES ----------------
@@ -40,7 +40,8 @@ exports.deleteCategory = async (req, res) => {
 };
 
 exports.listCourses = async (_req, res) => {
-  const courses = await Course.find({ isDeleted: false }).populate('category', 'name').sort({ createdAt: -1 });
+  const rawCourses = await Course.find({ isDeleted: false }).populate('category', 'name').sort({ createdAt: -1 });
+  const courses = sortCoursesServiceNowFirst(rawCourses);
   res.json({ success: true, courses });
 };
 
@@ -52,9 +53,6 @@ exports.createCourse = async (req, res) => {
         .map((s) => s.trim())
         .filter(Boolean);
 
-  const numericPrice = Number(req.body.price);
-  const safePrice = Number.isFinite(numericPrice) && numericPrice >= 0 ? numericPrice : 0;
-
   const course = await Course.create({
     title: req.body.title,
     slug: `${slugify(req.body.title)}-${Date.now().toString(36).slice(-4)}`,
@@ -63,8 +61,8 @@ exports.createCourse = async (req, res) => {
     description: req.body.description,
     level: req.body.level || 'All Levels',
     duration: req.body.duration || '8 Weeks',
-    price: safePrice,
-    priceLabel: req.body.priceLabel || (safePrice === 0 && typeof req.body.price === 'string' ? req.body.price : ''),
+    price: 0,
+    priceLabel: 'Customized Pricing',
     instructorName: req.body.instructorName || 'HelperImmerse Senior Faculty',
     syllabus,
     isPublished: req.body.isPublished !== false,

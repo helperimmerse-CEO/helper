@@ -2,6 +2,10 @@ const User = require('../models/User');
 const Employee = require('../models/Employee');
 const Project = require('../models/Project');
 const Task = require('../models/Task');
+const Enrollment = require('../models/Enrollment');
+const CourseNote = require('../models/CourseNote');
+const RecordedLecture = require('../models/RecordedLecture');
+const LiveClass = require('../models/LiveClass');
 const Notification = require('../models/Notification');
 const FileAsset = require('../models/FileAsset');
 const TechnicalProblemRequest = require('../models/TechnicalProblemRequest');
@@ -17,7 +21,16 @@ exports.getDashboard = async (req, res) => {
     return res.status(404).json({ success: false, message: 'Employee profile not found.' });
   }
 
-  const [projects, tasks, notifications, documents, supportRequests] = await Promise.all([
+  const enrollments = await Enrollment.find({ employee: employee._id, isDeleted: false })
+    .populate({ path: 'course', select: '-price -priceLabel -currency', populate: { path: 'category', select: 'name' } })
+    .sort({ createdAt: -1 });
+
+  const activeCourseIds = enrollments
+    .filter((e) => ['active', 'completed'].includes(e.accessStatus))
+    .map((e) => e.course?._id)
+    .filter(Boolean);
+
+  const [projects, tasks, notifications, documents, liveClasses, supportRequests] = await Promise.all([
     Project.find({ assignedEmployees: employee._id, isDeleted: false })
       .populate({ path: 'client', populate: { path: 'user', select: 'name email' } })
       .sort({ createdAt: -1 }),
@@ -36,11 +49,21 @@ exports.getDashboard = async (req, res) => {
       .limit(20),
     FileAsset.find({
       isDeleted: false,
-      visibility: { $in: ['authenticated', 'enrolled_course', 'public'] },
+      $or: [
+        { visibility: { $in: ['authenticated', 'public'] } },
+        ...(activeCourseIds.length > 0
+          ? [{ visibility: 'enrolled_course', course: { $in: activeCourseIds } }]
+          : []),
+      ],
     })
       .select('originalName mimeType size category createdAt')
       .sort({ createdAt: -1 })
       .limit(25),
+    activeCourseIds.length > 0
+      ? LiveClass.find({ course: { $in: activeCourseIds }, isDeleted: false, status: { $ne: 'Cancelled' } })
+          .populate('course', 'title')
+          .sort({ scheduledAt: 1 })
+      : Promise.resolve([]),
     TechnicalProblemRequest.find({ user: req.user._id, isDeleted: false }).sort({ createdAt: -1 }),
   ]);
 
@@ -48,12 +71,83 @@ exports.getDashboard = async (req, res) => {
     success: true,
     user: req.user.toJSON(),
     employee,
+    enrollments,
+    liveClasses,
     projects,
     tasks,
     notifications,
     documents,
     supportRequests,
   });
+};
+
+exports.getAssignedCourseContent = async (req, res) => {
+  const employee = await getEmployeeProfile(req.user._id);
+  if (!employee) {
+    return res.status(404).json({ success: false, message: 'Employee profile not found.' });
+  }
+
+  const enrollment = await Enrollment.findOne({
+    employee: employee._id,
+    course: req.params.courseId,
+    isDeleted: false,
+  }).populate({ path: 'course', select: '-price -priceLabel -currency' });
+
+  if (!enrollment || !['active', 'completed'].includes(enrollment.accessStatus)) {
+    return res.status(403).json({
+      success: false,
+      message: 'Access denied. Only courses explicitly assigned to you by Administration are accessible.',
+    });
+  }
+
+  const [notes, lectures, liveClasses] = await Promise.all([
+    CourseNote.find({ course: req.params.courseId, isDeleted: false })
+      .populate('fileAsset', 'originalName mimeType size')
+      .sort({ orderIndex: 1 }),
+    RecordedLecture.find({ course: req.params.courseId, isDeleted: false })
+      .populate('fileAsset', 'originalName mimeType size')
+      .sort({ orderIndex: 1 }),
+    LiveClass.find({ course: req.params.courseId, isDeleted: false }).sort({ scheduledAt: 1 }),
+  ]);
+
+  res.json({ success: true, enrollment, notes, lectures, liveClasses });
+};
+
+exports.markLectureComplete = async (req, res) => {
+  const employee = await getEmployeeProfile(req.user._id);
+  if (!employee) {
+    return res.status(404).json({ success: false, message: 'Employee profile not found.' });
+  }
+
+  const enrollment = await Enrollment.findOne({
+    employee: employee._id,
+    course: req.params.courseId,
+    accessStatus: { $in: ['active', 'completed'] },
+    isDeleted: false,
+  });
+
+  if (!enrollment) {
+    return res.status(403).json({ success: false, message: 'Assigned course access required.' });
+  }
+
+  const lectureId = req.params.lectureId;
+  if (!enrollment.completedLectureIds.some((id) => id.toString() === lectureId)) {
+    enrollment.completedLectureIds.push(lectureId);
+  }
+
+  const totalLectures = await RecordedLecture.countDocuments({ course: req.params.courseId, isDeleted: false });
+  if (totalLectures > 0) {
+    enrollment.progressPercent = Math.min(
+      100,
+      Math.round((enrollment.completedLectureIds.length / totalLectures) * 100)
+    );
+    if (enrollment.progressPercent === 100) {
+      enrollment.accessStatus = 'completed';
+    }
+  }
+
+  await enrollment.save();
+  res.json({ success: true, enrollment });
 };
 
 exports.updateProfile = async (req, res) => {

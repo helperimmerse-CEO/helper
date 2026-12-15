@@ -1,0 +1,214 @@
+{
+  "total_duration": 180.0,
+  "intro_end": 2.0,
+  "beats": [
+    {
+      "id": "s01",
+      "scene": "SCENE 01 • START TOGETHER",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "bg": "v01_dual_hook.jpg",
+      "pan": "zoom_in_center",
+      "badge": "THE HOOK",
+      "accent": "blue",
+      "headline": "WHAT IF THE RIGHT SUPPORT CHANGED YOUR FUTURE?",
+      "sub": "Two different ambitions. One shared turning point.",
+      "cards": [
+        "The Student: Ready to Learn",
+        "The Founder: Ready to Scale"
+      ],
+      "pause_after": 0.6,
+      "start": 2.0,
+      "speech_end": 14.473,
+      "end": 15.073,
+      "duration": 13.073
+    },
+    {
+      "id": "s02",
+      "scene": "SCENE 02 • THE STUDENT",
+      "voice": "en-US-AriaNeural",
+      "bg": "v02_student_study.jpg",
+      "pan": "zoom_in_top",
+      "badge": "STORY 1 • ASPIRING DEVELOPER",
+      "accent": "cyan",
+      "headline": "Theory Alone Isn't Enough Without Real Direction.",
+      "sub": "Late-night code errors, endless tutorials, and needing practical mentorship.",
+      "cards": [
+        "Hands-On Coding Guidance",
+        "Real-World Workflows",
+        "Career Clarity"
+      ],
+      "pause_after": 0.45,
+      "start": 15.073,
+      "speech_end": 36.927,
+      "end": 37.377,
+      "duration": 22.304
+    },
+    {
+      "id": "s03",
+      "scene": "SCENE 03 • THE BUSINESS",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "bg": "v01_dual_hook.jpg",
+      "pan": "zoom_in_bottom",
+      "badge": "STORY 2 • BUSINESS VISIONARY",
+      "accent": "violet",
+      "headline": "Great Business Visions Stall Under Unreliable Tech.",
+      "sub": "Outdated sites, tangled workflows, and complex development delays.",
+      "cards": [
+        "Outdated Web Systems",
+        "Fragmented APIs",
+        "Execution Delays"
+      ],
+      "pause_after": 0.5,
+      "start": 37.377,
+      "speech_end": 55.739,
+      "end": 56.239,
+      "duration": 18.862
+    },
+    {
+      "id": "s04",
+      "scene": "SCENE 04 • TURNING POINT",
+      "voice": "en-US-AriaNeural",
+      "bg": "v03_enterprise_stack.jpg",
+      "pan": "zoom_in_center",
+      "badge": "HELPERIMMERSE.IN",
+      "accent": "blue",
+      "headline": "One Platform Connecting People & Technology.",
+      "sub": "Discover https://helperimmerse.in — Built for learners & businesses alike.",
+      "cards": [
+        "LEARN",
+        "DEVELOP",
+        "GROW",
+        "INNOVATE"
+      ],
+      "pause_after": 0.5,
+      "start": 56.239,
+      "speech_end": 70.499,
+      "end": 70.999,
+      "duration": 14.759
+    },
+    {
+      "id": "s05a",
+      "scene": "SCENE 05 • FOR STUDENTS",
+      "voice": "en-US-AriaNeural",
+      "bg": "v02_student_study.jpg",
+      "pan": "pan_up",
+      "badge": "LEARN • GROW • CAREER SUPPORT",
+      "accent": "emerald",
+      "headline": "Practical Courses + Career & Job-Search Support.",
+      "sub": "ServiceNow (ITSM, ITOM, CMDB & Portals) • MERN Stack • Graphic Design • AI",
+      "cards": [
+        "ServiceNow & MERN",
+        "Graphic Design & AI",
+        "Resume & Interview Support"
+      ],
+      "pause_after": 0.45,
+      "start": 70.999,
+      "speech_end": 93.545,
+      "end": 93.995,
+      "duration": 22.996
+    },
+    {
+      "id": "s05b",
+      "scene": "SCENE 05 • FOR BUSINESSES",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "bg": "v03_enterprise_stack.jpg",
+      "pan": "pan_down",
+      "badge": "DEVELOP • SOFTWARE & SERVICENOW",
+      "accent": "blue",
+      "headline": "Custom Software, MERN Apps & ServiceNow Engineering.",
+      "sub": "Web & Mobile Applications • Role-Based Portals • Databases • ITSM, ITOM & CMDB",
+      "cards": [
+        "Custom Software & Mobile",
+        "MERN & Role Portals",
+        "ServiceNow Customization"
+      ],
+      "pause_after": 0.4,
+      "start": 93.995,
+      "speech_end": 113.849,
+      "end": 114.249,
+      "duration": 20.255
+    },
+    {
+      "id": "s05c",
+      "scene": "SCENE 05 • INNOVATE & SUPPORT",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "bg": "v04_design_ai_studio.jpg",
+      "pan": "zoom_in_center",
+      "badge": "APIs • BRAND DESIGN • AI CONSULTING",
+      "accent": "violet",
+      "headline": "APIs, Brand Design, AI Integration & Managed Support.",
+      "sub": "REST APIs & Integrations • Logos & Marketing Graphics • IT Consulting & Maintenance",
+      "cards": [
+        "REST API Integrations",
+        "Brand Identity & Graphics",
+        "AI & Managed Support"
+      ],
+      "pause_after": 0.5,
+      "start": 114.249,
+      "speech_end": 130.134,
+      "end": 130.634,
+      "duration": 16.384
+    },
+    {
+      "id": "s06",
+      "scene": "SCENE 06 • TRANSFORMATION",
+      "voice": "en-US-AriaNeural",
+      "bg": "v05_client_launch.jpg",
+      "pan": "zoom_in_center",
+      "badge": "REAL PROGRESS FOR BOTH WORLDS",
+      "accent": "emerald",
+      "headline": "Skills Turned Into Projects. Ideas Into Working Tech.",
+      "sub": "Practical workflows for learners. Smooth scalable dashboards for founders.",
+      "cards": [
+        "Confident Project Building",
+        "Clean Production Launches",
+        "Reliable Execution"
+      ],
+      "pause_after": 0.45,
+      "start": 130.634,
+      "speech_end": 144.04,
+      "end": 144.49,
+      "duration": 13.856
+    },
+    {
+      "id": "s07",
+      "scene": "SCENE 07 • CONVERGENCE",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "bg": "v06_dual_finale.jpg",
+      "pan": "zoom_in_top",
+      "badge": "DIFFERENT DESTINATIONS • ONE START",
+      "accent": "cyan",
+      "headline": "Build Your Career. Or Build Your Business.",
+      "sub": "All details & custom enquiries available cleanly at https://helperimmerse.in.",
+      "cards": [
+        "Start Together",
+        "Move Forward Together"
+      ],
+      "pause_after": 0.45,
+      "start": 144.49,
+      "speech_end": 153.125,
+      "end": 153.575,
+      "duration": 9.085
+    },
+    {
+      "id": "s08",
+      "scene": "SCENE 08 • HELPERIMMERSE.IN",
+      "voice": "en-US-AriaNeural",
+      "bg": "v06_dual_finale.jpg",
+      "pan": "zoom_out_center",
+      "badge": "ONE PLATFORM • MULTIPLE POSSIBILITIES",
+      "accent": "blue",
+      "headline": "LEARN. DEVELOP. GROW. INNOVATE.",
+      "sub": "For Students: Build Your Skills. Prepare for Your Future.\nFor Businesses: Your Vision. Our Technology.",
+      "cards": [
+        "Visit Us: https://helperimmerse.in"
+      ],
+      "pause_after": 1.2,
+      "start": 153.575,
+      "speech_end": 176.548,
+      "end": 180.0,
+      "duration": 24.172
+    }
+  ],
+  "wav_path": "c:\\Users\\Abhishek\\Desktop\\HelperImmerse\\video\\vertical\\tmp\\audio\\vertical_master_mix.wav"
+}

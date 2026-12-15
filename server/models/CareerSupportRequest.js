@@ -25,8 +25,25 @@ const careerSupportRequestSchema = new mongoose.Schema(
     },
     supportTopic: {
       type: String,
-      enum: ['Resume Review', 'Mock Interview', 'ServiceNow Career Path', 'Placement Guidance', 'Other'],
-      default: 'ServiceNow Career Path',
+      enum: [
+        'Resume Building & Reviews',
+        'Interview Preparation',
+        'Mock Interviews',
+        'Job Application Guidance',
+        'Career Roadmaps',
+        'External Job Opportunities & Application Support',
+        'Resume Review',
+        'Mock Interview',
+        'ServiceNow Career Path',
+        'Placement Guidance',
+        'Other',
+      ],
+      default: 'Resume Building & Reviews',
+    },
+    serviceTier: {
+      type: String,
+      enum: ['Paid Career Support'],
+      default: 'Paid Career Support',
     },
     details: {
       type: String,

@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const FileAsset = require('../models/FileAsset');
 const Student = require('../models/Student');
+const Employee = require('../models/Employee');
 const Client = require('../models/Client');
 const Project = require('../models/Project');
 const Enrollment = require('../models/Enrollment');
@@ -97,10 +98,31 @@ exports.downloadProtectedAsset = async (req, res) => {
   }
 
   if (asset.visibility === 'enrolled_course') {
+    if (!asset.course) {
+      return res.status(403).json({ success: false, message: 'Course enrollment required.' });
+    }
+
     if (role === 'employee') {
+      const employee = await Employee.findOne({ user: req.user._id, isDeleted: false });
+      if (!employee) {
+        return res.status(403).json({ success: false, message: 'Employee profile required.' });
+      }
+      const empEnrollment = await Enrollment.findOne({
+        employee: employee._id,
+        course: asset.course,
+        accessStatus: { $in: ['active', 'completed'] },
+        isDeleted: false,
+      });
+      if (!empEnrollment) {
+        return res.status(403).json({
+          success: false,
+          message: 'Access denied. Administrator must assign this course to your employee account first.',
+        });
+      }
       return streamFileAsset(res, asset, req.query.inline === 'true');
     }
-    if (role !== 'student' || !asset.course) {
+
+    if (role !== 'student') {
       return res.status(403).json({ success: false, message: 'Course enrollment required.' });
     }
 

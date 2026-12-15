@@ -33,7 +33,7 @@ exports.getOverview = async (_req, res) => {
     totalEmployees,
     totalCourses,
     totalEnrollments,
-    approvedPayments,
+    approvedPaymentsCount,
     pendingPaymentsCount,
     jobApplicationsCount,
     newClientEnquiries,
@@ -41,7 +41,7 @@ exports.getOverview = async (_req, res) => {
     newCareerSupport,
     newResumeRequests,
     pendingSupportRequests,
-    revenueByMonth,
+    requestsByMonth,
     paymentBreakdown,
   ] = await Promise.all([
     Student.countDocuments({ isDeleted: false }),
@@ -49,10 +49,7 @@ exports.getOverview = async (_req, res) => {
     Employee.countDocuments({ isDeleted: false }),
     Course.countDocuments({ isDeleted: false }),
     Enrollment.countDocuments({ isDeleted: false }),
-    Payment.aggregate([
-      { $match: { status: 'Approved', isDeleted: false } },
-      { $group: { _id: null, total: { $sum: '$amount' } } },
-    ]),
+    Payment.countDocuments({ status: 'Approved', isDeleted: false }),
     Payment.countDocuments({ status: { $in: ['Pending', 'Under Review'] }, isDeleted: false }),
     JobApplication.countDocuments({ isDeleted: false }),
     ClientEnquiry.countDocuments({ status: 'New', isDeleted: false }),
@@ -65,7 +62,7 @@ exports.getOverview = async (_req, res) => {
       {
         $group: {
           _id: { year: { $year: '$createdAt' }, month: { $month: '$createdAt' } },
-          revenue: { $sum: { $cond: [{ $eq: ['$status', 'Approved'] }, '$amount', 0] } },
+          approvedCount: { $sum: { $cond: [{ $eq: ['$status', 'Approved'] }, 1, 0] } },
           requests: { $sum: 1 },
         },
       },
@@ -74,14 +71,14 @@ exports.getOverview = async (_req, res) => {
     ]),
     Payment.aggregate([
       { $match: { isDeleted: false } },
-      { $group: { _id: '$status', count: { $sum: 1 }, amount: { $sum: '$amount' } } },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
     ]),
   ]);
 
   const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const chartTrend = revenueByMonth.map((item) => ({
+  const chartTrend = requestsByMonth.map((item) => ({
     label: `${monthNames[(item._id.month || 1) - 1]} ${item._id.year}`,
-    revenue: item.revenue,
+    approvedCount: item.approvedCount,
     requests: item.requests,
   }));
 
@@ -93,7 +90,7 @@ exports.getOverview = async (_req, res) => {
       totalEmployees,
       totalCourses,
       totalEnrollments,
-      totalRevenue: approvedPayments[0]?.total || 0,
+      approvedPayments: approvedPaymentsCount,
       pendingPayments: pendingPaymentsCount,
       jobApplications: jobApplicationsCount,
       newEnquiries: newClientEnquiries + newStudentEnquiries + newCareerSupport + newResumeRequests,
@@ -101,7 +98,7 @@ exports.getOverview = async (_req, res) => {
     },
     analytics: {
       chartTrend,
-      paymentBreakdown: paymentBreakdown.map((p) => ({ status: p._id, count: p.count, amount: p.amount })),
+      paymentBreakdown: paymentBreakdown.map((p) => ({ status: p._id, count: p.count })),
       enquiryBreakdown: [
         { name: 'Client Enquiries', value: newClientEnquiries },
         { name: 'Student Enquiries', value: newStudentEnquiries },
@@ -248,10 +245,11 @@ exports.listStudents = async (_req, res) => {
   const students = await Student.find({ isDeleted: false })
     .populate('user', 'name email phone status createdAt')
     .sort({ createdAt: -1 });
-  const enrollments = await Enrollment.find({ isDeleted: false }).populate('course', 'title price');
+  const enrollments = await Enrollment.find({ student: { $ne: null }, isDeleted: false }).populate('course', 'title');
 
   const enrollmentsByStudent = {};
   enrollments.forEach((e) => {
+    if (!e.student) return;
     const sid = e.student.toString();
     if (!enrollmentsByStudent[sid]) enrollmentsByStudent[sid] = [];
     enrollmentsByStudent[sid].push(e);
@@ -497,7 +495,62 @@ exports.listEmployees = async (_req, res) => {
   const employees = await Employee.find({ isDeleted: false })
     .populate('user', 'name email phone status')
     .sort({ createdAt: -1 });
-  res.json({ success: true, employees });
+  const enrollments = await Enrollment.find({ employee: { $ne: null }, isDeleted: false }).populate('course', 'title');
+
+  const enrollmentsByEmployee = {};
+  enrollments.forEach((e) => {
+    if (!e.employee) return;
+    const eid = e.employee.toString();
+    if (!enrollmentsByEmployee[eid]) enrollmentsByEmployee[eid] = [];
+    enrollmentsByEmployee[eid].push(e);
+  });
+
+  const data = employees.map((emp) => ({
+    ...emp.toObject(),
+    enrollments: enrollmentsByEmployee[emp._id.toString()] || [],
+  }));
+
+  res.json({ success: true, employees: data });
+};
+
+exports.assignCourseToEmployee = async (req, res) => {
+  const { employeeId, courseId, accessStatus } = req.body;
+  const employee = await Employee.findById(employeeId).populate('user', 'name email');
+  const course = await Course.findById(courseId);
+
+  if (!employee || !course) {
+    return res.status(404).json({ success: false, message: 'Employee or course not found.' });
+  }
+
+  let enrollment = await Enrollment.findOne({ employee: employee._id, course: course._id, isDeleted: false });
+  if (!enrollment) {
+    enrollment = await Enrollment.create({
+      employee: employee._id,
+      course: course._id,
+      isFreeEmployeeAccess: true,
+      accessStatus: accessStatus || 'active',
+      approvedBy: req.user._id,
+      assignments: [{ title: `${course.title} — Employee Enablement Lab`, status: 'Assigned' }],
+    });
+  } else {
+    enrollment.isFreeEmployeeAccess = true;
+    enrollment.accessStatus = accessStatus || 'active';
+    enrollment.approvedBy = req.user._id;
+    await enrollment.save();
+  }
+
+  if (employee.user?._id) {
+    await Notification.create({
+      title: `Free Course Assigned: ${course.title}`,
+      message: `Administration assigned you free access to "${course.title}". Open My Assigned Courses in your Employee Portal.`,
+      type: 'course',
+      targetAudience: 'individual',
+      recipientUser: employee.user._id,
+      createdBy: req.user._id,
+    });
+  }
+
+  res.json({ success: true, message: 'Free course access granted to employee.', enrollment });
 };
 
 exports.updateEmployee = async (req, res) => {
@@ -558,7 +611,7 @@ exports.listPayments = async (req, res) => {
 
   const payments = await Payment.find(filter)
     .populate({ path: 'student', populate: { path: 'user', select: 'name email' } })
-    .populate('course', 'title price currency')
+    .populate('course', 'title')
     .populate('reviewedBy', 'name email')
     .sort({ createdAt: -1 });
 

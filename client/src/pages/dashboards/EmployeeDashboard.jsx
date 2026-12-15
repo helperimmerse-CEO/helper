@@ -8,9 +8,12 @@ import {
   User as UserIcon,
   Download,
   Briefcase,
+  BookOpen,
+  Lock,
 } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import CareerHubTab from '../../components/CareerHubTab';
+import CourseClassroomView from '../../components/CourseClassroomView';
 import api, { downloadProtectedFile } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 
@@ -22,6 +25,8 @@ export default function EmployeeDashboard() {
   const [projectMsg, setProjectMsg] = useState({});
   const [supportForm, setSupportForm] = useState({ subject: '', description: '', priority: 'Medium' });
   const [profileForm, setProfileForm] = useState({ phone: '', skills: '', bio: '' });
+  const [classroom, setClassroom] = useState(null);
+  const [classroomLoading, setClassroomLoading] = useState(false);
   const { addToast } = useToast();
 
   const loadDashboard = useCallback(async () => {
@@ -94,11 +99,35 @@ export default function EmployeeDashboard() {
     }
   };
 
+  const openCourseClassroom = async (courseId) => {
+    setClassroomLoading(true);
+    try {
+      const res = await api.get(`/employee/courses/${courseId}/content`);
+      setClassroom(res.data);
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Course access denied.', 'error');
+    } finally {
+      setClassroomLoading(false);
+    }
+  };
+
+  const handleMarkLectureComplete = async (courseId, lectureId) => {
+    try {
+      await api.post(`/employee/courses/${courseId}/lectures/${lectureId}/complete`);
+      addToast('Lecture marked as completed!', 'success');
+      await openCourseClassroom(courseId);
+      await loadDashboard();
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Update failed.', 'error');
+    }
+  };
+
   const unreadCount = (data?.notifications || []).filter((n) => !n.readBy?.includes(data?.user?._id)).length;
 
   const navItems = [
     { id: 'tasks', label: 'My Tasks', icon: CheckSquare },
     { id: 'projects', label: 'Assigned Projects', icon: FolderKanban },
+    { id: 'courses', label: 'Assigned Courses (Free)', icon: BookOpen },
     { id: 'documents', label: 'Documents', icon: FileText },
     { id: 'careers', label: 'Jobs & Resume Check', icon: Briefcase },
     { id: 'notifications', label: 'Announcements', icon: Bell, badge: unreadCount },
@@ -120,7 +149,10 @@ export default function EmployeeDashboard() {
       roleLabel={`${data?.employee?.department || 'Staff'} • ${data?.employee?.employeeCode || ''}`}
       navItems={navItems}
       activeTab={activeTab}
-      onTabChange={setActiveTab}
+      onTabChange={(t) => {
+        setActiveTab(t);
+        setClassroom(null);
+      }}
       unreadCount={unreadCount}
     >
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -237,6 +269,95 @@ export default function EmployeeDashboard() {
             </div>
           ))}
         </div>
+      )}
+
+      {activeTab === 'courses' && !classroom && (
+        <div className="space-y-4">
+          <div className="rounded-2xl bg-slate-900 text-white p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-bold">My Assigned Courses (Free Employee Access)</h2>
+              <p className="text-xs text-slate-300 mt-0.5">
+                Courses appear here for free only when explicitly assigned to your profile by Administration. Unassigned
+                courses, notes, and Zoom sessions stay locked.
+              </p>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">
+              {data?.enrollments?.filter((e) => ['active', 'completed'].includes(e.accessStatus)).length || 0} Assigned
+            </span>
+          </div>
+
+          {!data?.enrollments?.length ? (
+            <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center space-y-2">
+              <Lock className="h-7 w-7 text-slate-400 mx-auto" />
+              <p className="text-sm font-semibold text-slate-800">No Courses Assigned Yet</p>
+              <p className="text-xs text-slate-500">
+                Contact your administrator if you need free internal training access to any course.
+              </p>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 gap-5">
+              {data.enrollments.map((enr) => {
+                const isUnlocked = ['active', 'completed'].includes(enr.accessStatus);
+                return (
+                  <div key={enr._id} className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="text-xs font-semibold text-brand-700">
+                          {enr.course?.category?.name || 'Internal Training'}
+                        </span>
+                        <h3 className="font-display text-lg font-bold text-slate-900">{enr.course?.title}</h3>
+                      </div>
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold capitalize ${
+                          isUnlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                        }`}
+                      >
+                        {isUnlocked ? 'Free Access Active' : enr.accessStatus}
+                      </span>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-xs text-slate-500 mb-1">
+                        <span>Completion</span>
+                        <span className="font-semibold text-slate-800">{enr.progressPercent || 0}%</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className="h-full bg-brand-600 rounded-full transition-all"
+                          style={{ width: `${enr.progressPercent || 0}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {isUnlocked ? (
+                      <button
+                        onClick={() => openCourseClassroom(enr.course._id)}
+                        disabled={classroomLoading}
+                        className="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition"
+                      >
+                        {classroomLoading ? 'Loading Content...' : 'Open Classroom (Live Zoom, Lectures & PDFs)'}
+                      </button>
+                    ) : (
+                      <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 flex items-center gap-2 text-xs text-rose-900">
+                        <Lock className="h-4 w-4 shrink-0 text-rose-600" />
+                        <span>Your employee access to this course has been revoked by Administration.</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'courses' && classroom && (
+        <CourseClassroomView
+          classroom={classroom}
+          onBack={() => setClassroom(null)}
+          onMarkLectureComplete={handleMarkLectureComplete}
+          showAssignments={false}
+        />
       )}
 
       {activeTab === 'documents' && (

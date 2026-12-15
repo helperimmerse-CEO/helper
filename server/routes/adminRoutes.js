@@ -63,6 +63,7 @@ router.patch('/demo-requests/:id', asyncHandler(adminController.reviewDemoReques
 
 // Employees & Tasks
 router.get('/employees', asyncHandler(adminController.listEmployees));
+router.post('/employees/assign-course', asyncHandler(adminController.assignCourseToEmployee));
 router.patch('/employees/:id', asyncHandler(adminController.updateEmployee));
 router.get('/tasks', asyncHandler(adminController.listTasks));
 router.post('/tasks', asyncHandler(adminController.createTask));
