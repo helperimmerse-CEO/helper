@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mail, MapPin, Briefcase, GraduationCap, Wrench, Send } from 'lucide-react';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
+import SeoMeta from '../components/SeoMeta';
 
 export default function ContactPage() {
   const [tab, setTab] = useState('client');
@@ -59,6 +60,11 @@ export default function ContactPage() {
 
   return (
     <div className="bg-slate-50">
+      <SeoMeta
+        title="Contact HelperImmerse | Start Your Software Project or Course Enquiry"
+        description="Submit a client project requirement, student course enquiry, or technical support ticket directly to HelperImmerse. Email laxmi.helperimmerse@gmail.com."
+        canonicalPath="/contact"
+      />
       <section className="bg-slate-950 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-400">Contact HelperImmerse</span>

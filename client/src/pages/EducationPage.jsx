@@ -17,6 +17,7 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { SERVICENOW_ALL_MODULES, sortCoursesServiceNowFirst } from '../utils/catalogHelpers';
+import SeoMeta from '../components/SeoMeta';
 
 export default function EducationPage() {
   const [courses, setCourses] = useState([]);
@@ -103,6 +104,11 @@ export default function EducationPage() {
 
   return (
     <div className="bg-slate-50">
+      <SeoMeta
+        title="ServiceNow All Modules Training in Hindi & English | HelperImmerse"
+        description="Join live Zoom training in Hindi or English for ServiceNow (ITSM, ITOM, CMDB, HAM, SAM, SPM, CSM, HRSD, SecOps), MERN Stack, AI, and Graphic Design with downloadable PDFs."
+        canonicalPath="/education"
+      />
       <section className="bg-slate-950 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">

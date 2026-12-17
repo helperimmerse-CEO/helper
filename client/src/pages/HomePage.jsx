@@ -18,6 +18,7 @@ import {
   Download,
 } from 'lucide-react';
 import api, { getPublicFileUrl } from '../services/api';
+import SeoMeta from '../components/SeoMeta';
 
 const FALLBACK_TESTIMONIALS = [
   {
@@ -59,6 +60,11 @@ export default function HomePage() {
 
   return (
     <div>
+      <SeoMeta
+        title="HelperImmerse | ServiceNow Solutions, Custom MERN Software & Live Tech Academy"
+        description="Build enterprise ServiceNow all-modules solutions, custom MERN applications, AI workflows, and brand design — or join live Hindi & English courses and career support at HelperImmerse."
+        canonicalPath="/"
+      />
       {/* Hero Section — Clear for Clients, Students, Job Seekers & Employees */}
       <section className="relative overflow-hidden bg-slate-950 text-white">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(37,99,235,0.32),_transparent_55%),radial-gradient(ellipse_at_bottom_left,_rgba(79,70,229,0.24),_transparent_55%)]" />

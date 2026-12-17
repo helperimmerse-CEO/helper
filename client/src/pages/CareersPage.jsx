@@ -3,6 +3,7 @@ import { Briefcase, MapPin, Clock, Upload, CheckCircle2, HelpCircle, FileUp } fr
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { PAID_CAREER_SUPPORT_OFFERINGS } from '../utils/catalogHelpers';
+import SeoMeta from '../components/SeoMeta';
 
 export default function CareersPage() {
   const [jobs, setJobs] = useState([]);
@@ -97,6 +98,11 @@ export default function CareersPage() {
 
   return (
     <div className="bg-slate-50">
+      <SeoMeta
+        title="Tech Careers, Free Resume Review & Paid Career Support | HelperImmerse"
+        description="Apply to HelperImmerse job openings and request an initial resume check for free, or book Paid Career & Job Support for mock interviews, roadmaps, and external applications."
+        canonicalPath="/careers"
+      />
       <section className="bg-slate-950 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-400">

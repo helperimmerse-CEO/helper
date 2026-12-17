@@ -13,6 +13,7 @@ const CareerSupportRequest = require('../models/CareerSupportRequest');
 const ResumeRequest = require('../models/ResumeRequest');
 const TechnicalProblemRequest = require('../models/TechnicalProblemRequest');
 const PortfolioProject = require('../models/PortfolioProject');
+const BlogPost = require('../models/BlogPost');
 const Service = require('../models/Service');
 const { persistUploadedFile } = require('../middleware/upload');
 const { slugify, sortCoursesServiceNowFirst } = require('../utils/helpers');
@@ -468,4 +469,127 @@ exports.updateService = async (req, res) => {
 exports.deleteService = async (req, res) => {
   await Service.findByIdAndUpdate(req.params.id, { isDeleted: true, isActive: false });
   res.json({ success: true, message: 'Service deleted.' });
+};
+
+// ---------------- BLOG MANAGEMENT ----------------
+
+function computeReadTime(content) {
+  const words = String(content || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
+exports.listBlogs = async (_req, res) => {
+  const blogs = await BlogPost.find({ isDeleted: false }).sort({ createdAt: -1 });
+  res.json({ success: true, blogs });
+};
+
+exports.createBlog = async (req, res) => {
+  let imageAsset = null;
+  if (req.file) {
+    imageAsset = await persistUploadedFile(req.file, {
+      category: 'project_image',
+      visibility: 'public',
+      uploadedBy: req.user._id,
+    });
+  }
+
+  const rawSlug = slugify(req.body.slug || req.body.heading || req.body.title);
+  const existingSlug = await BlogPost.findOne({ slug: rawSlug });
+  const finalSlug = existingSlug ? `${rawSlug}-${Date.now().toString(36).slice(-4)}` : rawSlug;
+
+  const isPublished = req.body.isPublished !== 'false' && req.body.isPublished !== false;
+  const tags = Array.isArray(req.body.tags)
+    ? req.body.tags
+    : String(req.body.tags || '')
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+  const blog = await BlogPost.create({
+    heading: req.body.heading,
+    title: req.body.title || req.body.heading,
+    slug: finalSlug,
+    metaDescription: req.body.metaDescription,
+    category: req.body.category || 'ServiceNow',
+    tags,
+    content: req.body.content,
+    coverImageFileId: imageAsset ? imageAsset._id : null,
+    coverImageUrl: imageAsset ? `/api/files/public/${imageAsset._id}` : req.body.coverImageUrl || '',
+    authorName: req.body.authorName || req.user?.name || 'Laxmi Sharma',
+    readTimeMinutes: Number(req.body.readTimeMinutes) || computeReadTime(req.body.content),
+    isPublished,
+    publishedAt: isPublished ? new Date() : null,
+    createdBy: req.user._id,
+  });
+
+  res.status(201).json({ success: true, message: isPublished ? 'Blog published.' : 'Blog draft saved.', blog });
+};
+
+exports.updateBlog = async (req, res) => {
+  const existing = await BlogPost.findOne({ _id: req.params.id, isDeleted: false });
+  if (!existing) {
+    return res.status(404).json({ success: false, message: 'Blog article not found.' });
+  }
+
+  let imageAsset = null;
+  if (req.file) {
+    imageAsset = await persistUploadedFile(req.file, {
+      category: 'project_image',
+      visibility: 'public',
+      uploadedBy: req.user._id,
+    });
+  }
+
+  if (req.body.heading !== undefined) existing.heading = req.body.heading;
+  if (req.body.title !== undefined) existing.title = req.body.title;
+  if (req.body.slug !== undefined && req.body.slug.trim()) {
+    const cleanSlug = slugify(req.body.slug);
+    if (cleanSlug && cleanSlug !== existing.slug) {
+      const conflict = await BlogPost.findOne({ slug: cleanSlug, _id: { $ne: existing._id } });
+      existing.slug = conflict ? `${cleanSlug}-${Date.now().toString(36).slice(-4)}` : cleanSlug;
+    }
+  }
+  if (req.body.metaDescription !== undefined) existing.metaDescription = req.body.metaDescription;
+  if (req.body.category !== undefined) existing.category = req.body.category;
+  if (req.body.tags !== undefined) {
+    existing.tags = Array.isArray(req.body.tags)
+      ? req.body.tags
+      : String(req.body.tags || '')
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean);
+  }
+  if (req.body.content !== undefined) {
+    existing.content = req.body.content;
+    if (!req.body.readTimeMinutes) {
+      existing.readTimeMinutes = computeReadTime(req.body.content);
+    }
+  }
+  if (req.body.readTimeMinutes) existing.readTimeMinutes = Number(req.body.readTimeMinutes);
+  if (req.body.authorName !== undefined) existing.authorName = req.body.authorName;
+  if (imageAsset) {
+    existing.coverImageFileId = imageAsset._id;
+    existing.coverImageUrl = `/api/files/public/${imageAsset._id}`;
+  } else if (req.body.coverImageUrl !== undefined) {
+    existing.coverImageUrl = req.body.coverImageUrl;
+  }
+
+  if (req.body.isPublished !== undefined) {
+    const nextPub = req.body.isPublished !== 'false' && req.body.isPublished !== false;
+    if (nextPub && !existing.publishedAt) {
+      existing.publishedAt = new Date();
+    }
+    existing.isPublished = nextPub;
+  }
+
+  await existing.save();
+  res.json({ success: true, message: 'Blog article updated.', blog: existing });
+};
+
+exports.deleteBlog = async (req, res) => {
+  await BlogPost.findByIdAndUpdate(req.params.id, { isDeleted: true, isPublished: false });
+  res.json({ success: true, message: 'Blog article deleted.' });
 };

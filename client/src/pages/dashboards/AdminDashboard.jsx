@@ -14,6 +14,7 @@ import {
   Bell,
   Settings,
   Code2,
+  Newspaper,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -33,6 +34,7 @@ import { useToast } from '../../context/ToastContext';
 import AdminUsersPanel from './admin/AdminUsersPanel';
 import AdminAcademyPanel from './admin/AdminAcademyPanel';
 import AdminOperationsPanel from './admin/AdminOperationsPanel';
+import AdminBlogPanel from './admin/AdminBlogPanel';
 
 const PIE_COLORS = ['#1d4ed8', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444'];
 
@@ -73,6 +75,7 @@ export default function AdminDashboard() {
     { id: 'enquiries', label: 'Enquiries & Support', icon: Inbox, badge: metrics.newEnquiries || 0 },
     { id: 'services', label: 'Website Services', icon: Code2 },
     { id: 'portfolio', label: 'Portfolio Projects', icon: Layers },
+    { id: 'blogs', label: 'Blog & SEO Publishing', icon: Newspaper },
     { id: 'notifications', label: 'Notifications', icon: Bell },
     { id: 'settings', label: 'Website Settings', icon: Settings },
   ];
@@ -185,6 +188,8 @@ export default function AdminDashboard() {
       {['jobs', 'enquiries', 'services', 'portfolio', 'notifications', 'settings'].includes(activeTab) && (
         <AdminOperationsPanel subSection={activeTab} onRefreshOverview={loadOverview} />
       )}
+
+      {activeTab === 'blogs' && <AdminBlogPanel />}
     </DashboardLayout>
   );
 }

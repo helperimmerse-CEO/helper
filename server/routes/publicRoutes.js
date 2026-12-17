@@ -14,6 +14,8 @@ router.get('/services', asyncHandler(publicController.getServices));
 router.get('/courses', asyncHandler(publicController.getCourses));
 router.get('/courses/:id', asyncHandler(publicController.getCourseDetails));
 router.get('/portfolio', asyncHandler(publicController.getPortfolio));
+router.get('/blogs', asyncHandler(publicController.getBlogs));
+router.get('/blogs/:slug', asyncHandler(publicController.getBlogBySlug));
 router.get('/live-classes', asyncHandler(publicController.getLiveClasses));
 router.get('/jobs', asyncHandler(publicController.getJobs));
 

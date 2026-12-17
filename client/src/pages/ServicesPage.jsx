@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Code2, CheckCircle2, Layers, Send } from 'lucide-react';
 import api, { getPublicFileUrl } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import SeoMeta from '../components/SeoMeta';
 
 export default function ServicesPage() {
   const [services, setServices] = useState([]);
@@ -53,6 +54,11 @@ export default function ServicesPage() {
 
   return (
     <div className="bg-slate-50">
+      <SeoMeta
+        title="Custom MERN, ServiceNow & AI Software Development Startup | HelperImmerse"
+        description="Hire HelperImmerse for ServiceNow all-modules engineering (ITSM, ITOM, CMDB, HAM, SAM, HRSD, SecOps), MERN web & mobile apps, REST APIs, AI automation, and graphic design."
+        canonicalPath="/services"
+      />
       <section className="bg-slate-950 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-400">

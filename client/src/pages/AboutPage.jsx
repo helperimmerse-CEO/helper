@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Target, Eye, Award, Users, ShieldCheck, CheckCircle2, ArrowRight } from 'lucide-react';
+import SeoMeta from '../components/SeoMeta';
 
 const TEAM = [
   {
@@ -23,6 +24,11 @@ const TEAM = [
 export default function AboutPage() {
   return (
     <div className="bg-slate-50">
+      <SeoMeta
+        title="About HelperImmerse | Enterprise Tech Startup & Academy Led by Laxmi Sharma"
+        description="Learn about HelperImmerse's mission, direct engineering team, ServiceNow expertise, and practical training approach combining real enterprise projects with mentorship."
+        canonicalPath="/about"
+      />
       <section className="bg-slate-950 text-white py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-400">About HelperImmerse</span>

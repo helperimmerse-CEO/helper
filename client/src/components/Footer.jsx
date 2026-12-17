@@ -38,6 +38,16 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/portfolio" className="hover:text-white transition">
+                  Client Delivery Portfolio
+                </Link>
+              </li>
+              <li>
+                <Link to="/blog" className="hover:text-white transition">
+                  Engineering &amp; ServiceNow Blog
+                </Link>
+              </li>
+              <li>
                 <Link to="/careers" className="hover:text-white transition">
                   Careers &amp; Job Openings
                 </Link>

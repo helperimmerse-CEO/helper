@@ -128,6 +128,13 @@ router.post('/services', asyncHandler(adminCatalogController.createService));
 router.patch('/services/:id', asyncHandler(adminCatalogController.updateService));
 router.delete('/services/:id', asyncHandler(adminCatalogController.deleteService));
 
+// Blogs & SEO Content
+const blogImageUpload = createUploader({ allowedCategories: ['image'], maxSizeMB: 10 });
+router.get('/blogs', asyncHandler(adminCatalogController.listBlogs));
+router.post('/blogs', blogImageUpload.single('image'), asyncHandler(adminCatalogController.createBlog));
+router.patch('/blogs/:id', blogImageUpload.single('image'), asyncHandler(adminCatalogController.updateBlog));
+router.delete('/blogs/:id', asyncHandler(adminCatalogController.deleteBlog));
+
 // Notifications & Website Settings
 router.get('/notifications', asyncHandler(adminController.listNotifications));
 router.post('/notifications', asyncHandler(adminController.sendNotification));

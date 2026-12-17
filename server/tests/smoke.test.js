@@ -10,6 +10,7 @@ const connectDB = require('../config/db');
 const { sendEmailSafe } = require('../services/emailService');
 const { sortCoursesServiceNowFirst, SERVICENOW_ALL_MODULES } = require('../utils/helpers');
 const Enrollment = require('../models/Enrollment');
+const BlogPost = require('../models/BlogPost');
 const mongoose = require('mongoose');
 
 function request(server, method, path, headers = {}, body = null) {
@@ -122,6 +123,19 @@ async function runTests() {
       accessStatus: 'active',
     });
     await empEnrollment.validate();
+
+    // 7. Verify BlogPost schema & protected Admin Blog route auth gate
+    const adminBlogsRes = await request(server, 'GET', '/api/admin/blogs');
+    assert([401, 503].includes(adminBlogsRes.status), `Expected 401 or 503 on /api/admin/blogs, got ${adminBlogsRes.status}`);
+
+    const sampleBlog = new BlogPost({
+      heading: 'ServiceNow All Modules Guide',
+      title: 'ServiceNow All Modules Guide',
+      slug: 'servicenow-all-modules-guide',
+      metaDescription: 'Complete guide covering ITSM, ITOM, CMDB, HAM, SAM, HRSD and SecOps.',
+      content: '## Overview\nComprehensive ServiceNow training.',
+    });
+    await sampleBlog.validate();
 
     console.log('ALL BACKEND SMOKE TESTS PASSED!');
   } finally {

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Layers, CheckCircle2, ArrowRight, ExternalLink, Clock, Download } from 'lucide-react';
 import api, { getPublicFileUrl } from '../services/api';
+import SeoMeta from '../components/SeoMeta';
 
 export default function PortfolioPage() {
   const [projects, setProjects] = useState([]);
@@ -22,6 +23,11 @@ export default function PortfolioPage() {
 
   return (
     <div className="bg-slate-50">
+      <SeoMeta
+        title="Client Portfolio & Case Studies — ServiceNow, MERN & Design | HelperImmerse"
+        description="Inspect real enterprise ServiceNow ITOM/HAM/SAM implementations, production MERN portals, and brand design case studies delivered by HelperImmerse."
+        canonicalPath="/portfolio"
+      />
       <section className="bg-slate-950 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-400">

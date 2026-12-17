@@ -5,6 +5,7 @@ const CourseCategory = require('../models/CourseCategory');
 const CourseNote = require('../models/CourseNote');
 const RecordedLecture = require('../models/RecordedLecture');
 const PortfolioProject = require('../models/PortfolioProject');
+const BlogPost = require('../models/BlogPost');
 const Job = require('../models/Job');
 const LiveClass = require('../models/LiveClass');
 const JobApplication = require('../models/JobApplication');
@@ -124,6 +125,51 @@ exports.getCourseDetails = async (req, res) => {
 exports.getPortfolio = async (_req, res) => {
   const projects = await PortfolioProject.find({ isPublished: true, isDeleted: false }).sort({ createdAt: -1 });
   res.json({ success: true, projects });
+};
+
+exports.getBlogs = async (req, res) => {
+  const filter = { isPublished: true, isDeleted: false };
+  if (req.query.category && req.query.category !== 'All') {
+    filter.category = String(req.query.category).trim();
+  }
+  if (req.query.search) {
+    const q = String(req.query.search).trim();
+    filter.$or = [
+      { heading: { $regex: q, $options: 'i' } },
+      { title: { $regex: q, $options: 'i' } },
+      { metaDescription: { $regex: q, $options: 'i' } },
+      { tags: { $regex: q, $options: 'i' } },
+    ];
+  }
+
+  const blogs = await BlogPost.find(filter)
+    .select('heading title slug metaDescription category tags coverImageFileId coverImageUrl authorName readTimeMinutes publishedAt createdAt')
+    .sort({ publishedAt: -1, createdAt: -1 });
+
+  res.json({ success: true, blogs });
+};
+
+exports.getBlogBySlug = async (req, res) => {
+  const blog = await BlogPost.findOne({
+    slug: String(req.params.slug || '').toLowerCase(),
+    isPublished: true,
+    isDeleted: false,
+  });
+
+  if (!blog) {
+    return res.status(404).json({ success: false, message: 'Blog article not found.' });
+  }
+
+  const relatedPosts = await BlogPost.find({
+    _id: { $ne: blog._id },
+    isPublished: true,
+    isDeleted: false,
+  })
+    .select('heading title slug metaDescription category coverImageFileId coverImageUrl authorName readTimeMinutes publishedAt')
+    .sort({ publishedAt: -1 })
+    .limit(3);
+
+  res.json({ success: true, blog, relatedPosts });
 };
 
 exports.getJobs = async (req, res) => {

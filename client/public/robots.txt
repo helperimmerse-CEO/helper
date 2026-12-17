@@ -1,0 +1,37 @@
+User-agent: *
+Allow: /
+Disallow: /student/
+Disallow: /client/
+Disallow: /employee/
+Disallow: /visitor/
+Disallow: /admin/
+
+# OpenAI Crawlers (Allowed for AI Search & Discovery)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+# Perplexity AI Crawler
+User-agent: PerplexityBot
+Allow: /
+
+# Google Gemini / AI Overviews Crawler
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+# Anthropic Claude Crawler
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+Sitemap: https://helperimmerse.in/sitemap.xml
